@@ -1,0 +1,645 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FSKTMap · Progress 5</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..900&family=Montserrat:wght@700;800&display=swap">
+<style>
+  :root {
+    --ink: #000000;
+    --ink-2: #111827;
+    --ink-3: #1F2937;
+    --body: #374151;
+    --grey: #6B7280;
+    --green: #16A34A;
+    --neon: #00FF00;
+    --paper: #FFFFFF;
+    --ph-fill: #E5E7EB;
+    --display: 'Inter', 'Arial Black', Arial, sans-serif;
+    --label: 'Montserrat', 'Arial Black', Arial, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body { background: #2A2A2A; overflow: hidden; }
+
+  /* 1920×1080 canvas, one slide at a time, scaled to fit the window */
+  .slide {
+    position: absolute; left: 50%; top: 50%;
+    width: 1920px; height: 1080px;
+    transform: translate(-50%, -50%) scale(var(--s, 1));
+    background: var(--paper); color: var(--ink);
+    font-family: var(--display);
+    overflow: hidden;
+    display: none; flex-direction: column;
+    padding: 72px 96px 140px;
+  }
+  .slide.active { display: flex; }
+
+  /* ---------- header ---------- */
+  .kicker {
+    align-self: flex-start; height: 64px; display: flex; align-items: center;
+    padding: 0 22px 0 26px; background: var(--ink); color: var(--paper);
+    font-family: var(--label); font-weight: 800; font-size: 28px; letter-spacing: 0.12em;
+    text-transform: uppercase; white-space: nowrap; box-shadow: 6px 6px 0 var(--neon);
+  }
+  .h {
+    margin-top: 44px; font-weight: 900; font-size: 112px; line-height: 0.95;
+    letter-spacing: -0.035em; text-transform: uppercase; white-space: nowrap;
+  }
+  .h .accent { color: var(--green); text-shadow: 6px 6px 0 var(--ink); }
+  .body { flex: 1; display: flex; flex-direction: column; gap: 44px; margin-top: 52px; min-height: 0; }
+
+  /* ---------- shared pieces ---------- */
+  b { font-weight: 800; color: var(--ink); }
+  .lead {
+    border-left: 12px solid var(--ink); padding: 4px 0 4px 30px; max-width: 1640px;
+    font-size: 42px; font-weight: 600; line-height: 1.25; letter-spacing: -0.02em; color: var(--ink-2);
+  }
+  .lead b { font-weight: 900; }
+  .row { display: flex; gap: 36px; }
+  .row > * { flex: 1; min-width: 0; }
+  .card {
+    background: var(--paper); border: 4px solid var(--ink); box-shadow: 8px 8px 0 var(--ink);
+    padding: 32px 36px; display: flex; flex-direction: column; gap: 16px;
+  }
+  .card.neon { box-shadow: 8px 8px 0 var(--neon); }
+  .card h3 { font-weight: 900; font-size: 38px; line-height: 1.05; letter-spacing: -0.02em; text-transform: uppercase; }
+  .card p { font-size: 30px; line-height: 1.38; font-weight: 500; color: var(--body); }
+  .tag {
+    align-self: flex-start; background: var(--ink); color: var(--paper);
+    font-family: var(--label); font-weight: 800; font-size: 20px; letter-spacing: 0.12em;
+    padding: 10px 12px 10px 14px; text-transform: uppercase; white-space: nowrap;
+  }
+  .neon .tag { background: var(--green); }
+  .icon { width: 84px; height: 84px; flex: none; background: var(--ink); display: grid; place-items: center; }
+  .icon svg { width: 46px; height: 46px; }
+  .neon .icon { background: var(--green); }
+  .card .code {
+    font-weight: 900; font-size: 84px; line-height: 0.9; letter-spacing: -0.04em; white-space: nowrap;
+    color: var(--green); text-shadow: 5px 5px 0 var(--ink); margin-bottom: 8px;
+  }
+  .num {
+    font-weight: 900; font-size: 96px; line-height: 0.85; letter-spacing: -0.05em;
+    color: var(--green); text-shadow: 5px 5px 0 var(--ink);
+  }
+  .arrow { display: grid; place-items: center; }
+  .arrow svg { width: 56px; height: 56px; }
+
+  /* a labelled strip of boxes: [LABEL] [term] [term] … */
+  .strip { display: flex; align-items: stretch; gap: 16px; }
+  .strip .label {
+    flex: none; display: flex; align-items: center; padding: 0 26px;
+    background: var(--ink); color: var(--paper); box-shadow: 6px 6px 0 var(--neon);
+    font-family: var(--label); font-weight: 800; font-size: 22px; letter-spacing: 0.12em; text-transform: uppercase; white-space: nowrap;
+  }
+  .term {
+    flex: 1 1 auto; display: flex; align-items: center; padding: 22px 24px;
+    border: 4px solid var(--ink); background: var(--paper);
+    font-weight: 900; font-size: 28px; line-height: 1.1; letter-spacing: -0.02em; text-transform: uppercase; white-space: nowrap;
+  }
+  .term.neon { box-shadow: 6px 6px 0 var(--neon); }
+  .op { align-self: center; font-weight: 900; font-size: 64px; line-height: 1; }
+  .formula .term.result { flex: 1.5; }
+  .term.result { background: var(--ink); color: var(--paper); box-shadow: 8px 8px 0 var(--neon); font-size: 34px; }
+  .verdict {
+    display: flex; align-items: center; gap: 28px; padding: 28px 36px;
+    background: var(--green); color: var(--paper); border: 4px solid var(--ink); box-shadow: 8px 8px 0 var(--ink);
+    font-size: 40px; font-weight: 600; line-height: 1.25; letter-spacing: -0.015em;
+  }
+  .verdict b { color: var(--paper); font-weight: 900; }
+  .verdict svg { width: 56px; height: 56px; flex: none; }
+
+  .chips { display: flex; flex-direction: column; gap: 14px; }
+  .chip {
+    display: flex; align-items: center; gap: 18px; padding: 12px 18px; border: 3px solid var(--ink);
+    font-weight: 800; font-size: 28px; line-height: 1.2; letter-spacing: -0.015em;
+  }
+  .chip::before { content: ""; width: 18px; height: 18px; flex: none; background: var(--green); border: 3px solid var(--ink); }
+
+  .icon { color: var(--paper); }
+  .tag.status { display: inline-flex; align-items: center; gap: 10px; }
+  .tag.status svg { width: 20px; height: 20px; }
+  .tag.done { background: var(--green); }
+  .tags { display: flex; gap: 12px; }
+
+  .top { display: flex; align-items: center; justify-content: space-between; }
+  .card .stat {
+    font-weight: 900; font-size: 64px; line-height: 0.95; letter-spacing: -0.04em; white-space: nowrap;
+    color: var(--green); text-shadow: 5px 5px 0 var(--ink);
+  }
+
+  /* ---------- people (who runs each method) ---------- */
+  .people { display: flex; flex-wrap: wrap; gap: 14px 26px; }
+  .person { display: flex; align-items: center; gap: 12px; }
+  .person img { width: 52px; height: 52px; flex: none; border: 3px solid var(--ink); object-fit: cover; background: var(--ph-fill); }
+  .person b { display: block; font-weight: 800; font-size: 24px; line-height: 1.15; letter-spacing: -0.01em; white-space: nowrap; }
+  .person small {
+    display: block; margin-top: 3px; font-family: var(--label); font-weight: 800; font-size: 15px;
+    letter-spacing: 0.1em; text-transform: uppercase; color: var(--grey); white-space: nowrap;
+  }
+
+  /* ---------- 02 · overview ---------- */
+  .method { gap: 14px; }
+  .method h3 { font-size: 44px; }
+  .method .people { margin-top: auto; padding-top: 18px; border-top: 3px solid var(--ink); }
+
+  /* ---------- method slides: target + led-by band, then 3 steps ---------- */
+  .meta { display: grid; grid-template-columns: 1fr auto; gap: 32px; }
+  .meta .box { display: flex; align-items: center; gap: 24px; padding: 18px 26px; background: var(--paper); border: 4px solid var(--ink); box-shadow: 6px 6px 0 var(--ink); }
+  .meta .box > p { font-weight: 800; font-size: 28px; line-height: 1.25; letter-spacing: -0.015em; color: var(--ink-2); }
+  .steps { display: grid; grid-template-columns: 1fr 72px 1fr 72px 1fr; }
+  .steps .card { gap: 12px; }
+  .steps h3 { font-size: 40px; }
+
+  /* ---------- 04 · interview questions ---------- */
+  .qs { display: flex; flex-direction: column; gap: 16px; }
+  .q { display: flex; align-items: stretch; min-height: 96px; background: var(--paper); border: 4px solid var(--ink); box-shadow: 6px 6px 0 var(--ink); }
+  .q.neon { box-shadow: 6px 6px 0 var(--neon); }
+  .q .qid { width: 100px; flex: none; display: grid; place-items: center; background: var(--ink); color: var(--paper); font-weight: 900; font-size: 36px; letter-spacing: -0.02em; }
+  .q.neon .qid { background: var(--green); }
+  .q h3 { width: 400px; flex: none; align-self: center; padding: 0 28px; font-weight: 900; font-size: 30px; line-height: 1.1; letter-spacing: -0.02em; text-transform: uppercase; }
+  .q p { flex: 1; align-self: center; padding: 14px 30px 14px 0; font-size: 26px; font-weight: 500; line-height: 1.3; color: var(--body); }
+
+  /* ---------- 06 · questionnaire form ---------- */
+  .form { display: grid; grid-template-columns: 1fr 1fr; gap: 20px 36px; }
+  .field { display: flex; flex-direction: column; gap: 12px; padding: 16px 22px 18px; background: var(--paper); border: 4px solid var(--ink); box-shadow: 6px 6px 0 var(--ink); }
+  .field.neon { box-shadow: 6px 6px 0 var(--neon); }
+  .field.wide { grid-column: span 2; }
+  .qline { display: flex; align-items: center; gap: 16px; }
+  .qn { flex: none; padding: 6px 10px; background: var(--ink); color: var(--paper); font-family: var(--label); font-weight: 800; font-size: 20px; letter-spacing: 0.12em; }
+  .neon .qn { background: var(--green); }
+  .qt { font-weight: 800; font-size: 27px; line-height: 1.2; letter-spacing: -0.015em; }
+  .qt small { font-weight: 600; font-size: 22px; color: var(--grey); letter-spacing: 0; }
+  .opts { display: flex; flex-wrap: wrap; gap: 10px; }
+  .opts span { display: inline-flex; align-items: center; gap: 9px; padding: 5px 12px; border: 2px solid var(--ink); font-weight: 700; font-size: 21px; white-space: nowrap; }
+  .opts span::before { content: ""; width: 13px; height: 13px; flex: none; border: 2px solid var(--ink); border-radius: 50%; }
+  .opts.multi span::before { border-radius: 0; }
+  .opts.scale span::before { display: none; }
+  .opts.scale span b { margin-left: 4px; padding: 0 6px; background: var(--ink); color: var(--paper); font-size: 17px; }
+  .opts.open span { flex: 1; border-style: dashed; color: var(--grey); font-weight: 600; font-style: italic; }
+  .opts.open span::before { display: none; }
+
+  /* ---------- 08 · audit checklist ---------- */
+  .checks { display: flex; flex-direction: column; gap: 14px; }
+  .check { display: grid; grid-template-columns: 90px 380px 1fr 230px; min-height: 92px; background: var(--paper); border: 4px solid var(--ink); box-shadow: 6px 6px 0 var(--ink); }
+  .check.neon { box-shadow: 6px 6px 0 var(--neon); }
+  .check .cid { display: grid; place-items: center; background: var(--ink); color: var(--paper); font-weight: 900; font-size: 34px; }
+  .check.neon .cid { background: var(--green); }
+  .check h3 { align-self: center; padding: 0 24px; font-weight: 900; font-size: 27px; line-height: 1.1; letter-spacing: -0.02em; text-transform: uppercase; }
+  .check p { align-self: center; padding: 12px 26px 12px 0; font-size: 25px; font-weight: 500; line-height: 1.3; color: var(--body); }
+  .check .status { display: flex; flex-direction: column; justify-content: center; gap: 8px; padding: 0 22px; border-left: 4px solid var(--ink); }
+  .check .status span { display: flex; align-items: center; gap: 10px; font-family: var(--label); font-weight: 800; font-size: 16px; letter-spacing: 0.12em; text-transform: uppercase; }
+  .check .status span::before { content: ""; width: 20px; height: 20px; flex: none; border: 3px solid var(--ink); }
+  .check.head { min-height: 0; box-shadow: none; background: var(--ink); color: var(--paper); }
+  .check.head span { padding: 12px 24px; font-family: var(--label); font-weight: 800; font-size: 18px; letter-spacing: 0.12em; text-transform: uppercase; }
+  .check.head span:last-child { border-left: 4px solid var(--paper); padding-left: 22px; }
+
+  /* ---------- 01 · hero ---------- */
+  .hero .badges { position: absolute; left: 60px; top: 137px; display: flex; gap: 32px; }
+  .hero .badge {
+    height: 80px; display: flex; align-items: center; gap: 18px;
+    font-family: var(--label); font-weight: 800; font-size: 40px;
+    letter-spacing: 0.12em; text-transform: uppercase; white-space: nowrap;
+  }
+  .hero .badge--team { background: var(--ink); color: var(--paper); padding: 0 26px 0 32px; box-shadow: 6px 6px 0 var(--neon); }
+  .hero .badge--team svg { width: 44px; height: 44px; flex: none; }
+  .hero .badge--course { background: var(--paper); color: var(--ink-3); border: 4px solid var(--ink); padding: 0 26px 0 29px; font-weight: 700; font-size: 34px; letter-spacing: 0.1em; }
+  .hero .badge--week { background: var(--green); color: var(--paper); border: 4px solid var(--ink); padding: 0 26px; font-size: 34px; box-shadow: 6px 6px 0 var(--ink); }
+  .hero .title {
+    position: absolute; left: 50px; top: 291px;
+    font-weight: 900; font-size: 330px; line-height: 0.83; letter-spacing: -0.03em; white-space: nowrap;
+  }
+  .hero .title .accent { color: var(--green); text-shadow: 6px 6px 0 var(--ink); }
+  .hero .tagline { position: absolute; left: 47px; top: 636px; border-left: 12px solid var(--ink); padding: 6px 0 6px 33px; }
+  .hero .tagline .line1 { font-weight: 800; font-size: 68px; line-height: 1.08; letter-spacing: -0.04em; color: var(--ink-2); }
+  .hero .tagline .line2 { font-weight: 700; font-size: 54px; line-height: 1.12; letter-spacing: -0.01em; color: var(--grey); }
+  .hero .rule { position: absolute; left: 32px; right: 40px; top: 836px; height: 8px; background: var(--ink); }
+  .hero .tab {
+    position: absolute; top: 823px; height: 40px; padding: 0 18px 0 20px;
+    display: flex; align-items: center; background: var(--ink); color: var(--paper);
+    font-family: var(--label); font-weight: 800; font-size: 22px; letter-spacing: 0.12em;
+  }
+  .hero .tab--team { left: 50px; }
+  .hero .tab--leader { left: 1550px; }
+  .hero .members { position: absolute; left: 32px; top: 873px; display: flex; gap: 28px; }
+  .hero .member { width: 346px; height: 117px; display: flex; background: var(--paper); border: 4px solid var(--ink); box-shadow: 6px 6px 0 var(--ink); }
+  .hero .member--leader { box-shadow: 6px 6px 0 var(--neon); }
+  .hero .portrait { position: relative; width: 106px; flex: none; border-right: 4px solid var(--ink); background: var(--ph-fill); overflow: hidden; }
+  .hero .portrait svg, .hero .portrait img { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .hero .portrait img { object-fit: cover; }
+  .hero .name {
+    flex: 1; display: flex; align-items: center; padding: 0 16px 0 18px;
+    font-weight: 900; font-size: 25px; line-height: 1.25; letter-spacing: -0.03em; text-transform: uppercase;
+  }
+
+  /* ---------- footer ---------- */
+  .foot-rule { position: absolute; left: 32px; right: 40px; top: 1000px; height: 8px; background: var(--ink); }
+  .foot-tab {
+    position: absolute; top: 987px; height: 40px; padding: 0 18px 0 20px; display: flex; align-items: center;
+    background: var(--ink); color: var(--paper);
+    font-family: var(--label); font-weight: 800; font-size: 22px; letter-spacing: 0.12em;
+  }
+  .foot-tab.left { left: 50px; }
+  .foot-tab.right { right: 58px; }
+
+  /* ---------- transitions ---------- */
+  /* the new slide wipes in behind a neon + black edge; the old one slides off and dims */
+  .slide.active { z-index: 2; }
+  .slide.leaving { display: flex; z-index: 1; }
+  .slide.enter-next, .slide.enter-prev { animation: 560ms cubic-bezier(.85, 0, .15, 1) backwards; }
+  .slide.exit-next, .slide.exit-prev { animation: 560ms cubic-bezier(.85, 0, .15, 1) forwards; }
+  .slide.enter-next { animation-name: wipe-in-next; box-shadow: -14px 0 0 var(--neon), -28px 0 0 var(--ink); }
+  .slide.enter-prev { animation-name: wipe-in-prev; box-shadow: 14px 0 0 var(--neon), 28px 0 0 var(--ink); }
+  .slide.exit-next { animation-name: wipe-out-next; }
+  .slide.exit-prev { animation-name: wipe-out-prev; }
+  @keyframes wipe-in-next { from { translate: 100vw 0; } }
+  @keyframes wipe-in-prev { from { translate: -100vw 0; } }
+  @keyframes wipe-out-next { to { translate: -30vw 0; opacity: 0.35; } }
+  @keyframes wipe-out-prev { to { translate: 30vw 0; opacity: 0.35; } }
+
+  /* content: text rises; boxes land pressed flat, then pop up onto their hard shadow */
+  .animate [data-fx] { animation: 520ms cubic-bezier(.2, .8, .2, 1) backwards; animation-delay: calc(240ms + var(--i, 0) * 60ms); }
+  .animate [data-fx="rise"] { animation-name: fx-rise; }
+  .animate [data-fx="press"] { animation-name: fx-press; animation-duration: 640ms; }
+  .animate [data-fx="draw"] { animation-name: fx-draw; transform-origin: left; }
+  @keyframes fx-rise { from { opacity: 0; translate: 0 36px; } }
+  @keyframes fx-press { 0% { opacity: 0; translate: 0 48px; box-shadow: none; } 55% { opacity: 1; translate: 8px 8px; box-shadow: none; } }
+  @keyframes fx-draw { from { scale: 0 1; } }
+  @media (prefers-reduced-motion: reduce) { .slide, .slide * { animation: none !important; } }
+
+  @page { size: 1920px 1080px; margin: 0; }
+  @media print {
+    html, body { height: auto; overflow: visible; background: var(--paper); }
+    .slide { display: flex; position: relative; left: 0; top: 0; transform: none; break-after: page; }
+    .slide, .slide * { animation: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<!-- shared icons -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h15M12 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter"/></symbol>
+    <symbol id="i-loop" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M21 3v5h-5"/><path d="M3 21v-5h5"/></g></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M4 12.5 9.5 18 20 6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></g></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 5-5.5 10.2-7.4 11.8a1 1 0 0 1-1.2 0C9.5 20.2 4 15 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></g></symbol>
+    <symbol id="i-target" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></g></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v4M16 2v4"/><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M3 10h18"/></g></symbol>
+    <symbol id="i-box" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></g></symbol>
+    <symbol id="i-route" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="19" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/><circle cx="18" cy="5" r="3"/></g></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01"/></g></symbol>
+    <symbol id="i-building" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M9 22v-4h6v4"/><path d="M8 6h.01M12 6h.01M16 6h.01M8 10h.01M12 10h.01M16 10h.01M8 14h.01M12 14h.01M16 14h.01"/></g></symbol>
+    <symbol id="i-gamepad" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 11h4M8 9v4M15 12h.01M18 10h.01"/><path d="M17.3 5H6.7a4 4 0 0 0-4 3.6C2.6 9.4 2 14.5 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.4-1.4A2 2 0 0 1 9.8 16h4.4a2 2 0 0 1 1.4.6L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.5-.6-6.6-.7-7.3a4 4 0 0 0-4-3.7z"/></g></symbol>
+    <symbol id="i-pencil" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.2 6.8a1 1 0 0 0-4-4L3.8 16.2a2 2 0 0 0-.5.8L2 21.4a.5.5 0 0 0 .6.6l4.4-1.3a2 2 0 0 0 .8-.5z"/><path d="m15 5 4 4"/></g></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></g></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.7 9a1 1 0 0 1-.6 0C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.2-2.7a1.2 1.2 0 0 1 1.6 0C14.5 3.8 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></g></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></g></symbol>
+    <symbol id="i-chat" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 9h8M8 13h5"/></g></symbol>
+    <symbol id="i-git" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3v12"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/></g></symbol>
+    <symbol id="i-clipboard" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4M12 16h4M8 11h.01M8 16h.01"/></g></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></g></symbol>
+    <symbol id="i-present" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h20M21 3v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3M7 21l5-5 5 5"/></g></symbol>
+    <symbol id="i-send" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></g></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M18 17V9M13 17V5M8 17v-3"/></g></symbol>
+    <symbol id="i-database" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/></g></symbol>
+  </defs>
+</svg>
+
+<!-- 01 · Hero -->
+<section class="slide hero" aria-label="FSKTMap progress 5 title slide">
+  <div class="badges">
+    <div class="badge badge--team">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      Team Zero SE
+    </div>
+    <div class="badge badge--course">WIA2006 · System Analysis &amp; Design</div>
+    <div class="badge badge--week">Progress 5</div>
+  </div>
+
+  <h1 class="title">FSKT<span class="accent">MAP</span></h1>
+
+  <div class="tagline">
+    <p class="line1">DATA GATHERING METHODS</p>
+    <p class="line2">INTERVIEW · QUESTIONNAIRE · OBSERVATION.</p>
+  </div>
+
+  <div class="rule"></div>
+  <div class="tab tab--team">THE TEAM</div>
+  <div class="tab tab--leader">GROUP LEADER</div>
+
+  <!-- Portraits: 318×327 headshot crops in assets/portraits/ (originals in assets/). A missing file falls back to the silhouette. -->
+  <div class="members">
+    <div class="member">
+      <div class="portrait"><svg viewBox="0 0 106 109" aria-hidden="true"><circle cx="53" cy="42" r="19" fill="#9CA3AF"/><path d="M15 109c0-24 17-38 38-38s38 14 38 38z" fill="#9CA3AF"/></svg><img src="assets/portraits/member-1.jpg" alt="Low Guan Hoong" onerror="this.remove()"></div>
+      <div class="name">Low Guan Hoong</div>
+    </div>
+    <div class="member">
+      <div class="portrait"><svg viewBox="0 0 106 109" aria-hidden="true"><circle cx="53" cy="42" r="19" fill="#9CA3AF"/><path d="M15 109c0-24 17-38 38-38s38 14 38 38z" fill="#9CA3AF"/></svg><img src="assets/portraits/member-2.jpg" alt="Looi Yu Zhi" onerror="this.remove()"></div>
+      <div class="name">Looi Yu Zhi</div>
+    </div>
+    <div class="member">
+      <div class="portrait"><svg viewBox="0 0 106 109" aria-hidden="true"><circle cx="53" cy="42" r="19" fill="#9CA3AF"/><path d="M15 109c0-24 17-38 38-38s38 14 38 38z" fill="#9CA3AF"/></svg><img src="assets/portraits/member-3.jpg" alt="Ng Jing Xun" onerror="this.remove()"></div>
+      <div class="name">Ng Jing Xun</div>
+    </div>
+    <div class="member">
+      <div class="portrait"><svg viewBox="0 0 106 109" aria-hidden="true"><circle cx="53" cy="42" r="19" fill="#9CA3AF"/><path d="M15 109c0-24 17-38 38-38s38 14 38 38z" fill="#9CA3AF"/></svg><img src="assets/portraits/member-4.jpg" alt="Tai Yun Yi" onerror="this.remove()"></div>
+      <div class="name">Tai Yun Yi</div>
+    </div>
+    <div class="member member--leader">
+      <div class="portrait"><svg viewBox="0 0 106 109" aria-hidden="true"><circle cx="53" cy="42" r="19" fill="#9CA3AF"/><path d="M15 109c0-24 17-38 38-38s38 14 38 38z" fill="#9CA3AF"/></svg><img src="assets/portraits/member-5.jpg" alt="Yong Jun Onn" onerror="this.remove()"></div>
+      <div class="name">Yong Jun Onn</div>
+    </div>
+  </div>
+</section>
+
+<!-- 02 · Overview: three methods -->
+<section class="slide" aria-label="Overview: three data gathering methods">
+  <div class="kicker">Data Gathering · Overview</div>
+  <h2 class="h">Three <span class="accent">Methods</span></h2>
+  <div class="body">
+    <p class="lead">Three <b>complementary</b> methods to gather accurate <b>user &amp; system requirements</b>.</p>
+    <div class="row">
+      <div class="card method">
+        <div class="top"><span class="num">01</span><div class="icon"><svg aria-hidden="true"><use href="#i-chat"/></svg></div></div>
+        <h3>Interview</h3>
+        <p class="stat">4 people</p>
+        <p><b>Admin/facility staff</b> &amp; <b>OKU students</b>, 20 minutes each.</p>
+        <div class="people">
+          <div class="person"><img src="assets/portraits/member-3.jpg" alt=""><b>Ng Jing Xun</b></div>
+          <div class="person"><img src="assets/portraits/member-5.jpg" alt=""><b>Yong Jun Onn</b></div>
+        </div>
+      </div>
+      <div class="card method">
+        <div class="top"><span class="num">02</span><div class="icon"><svg aria-hidden="true"><use href="#i-clipboard"/></svg></div></div>
+        <h3>Questionnaire</h3>
+        <p class="stat">40+ replies</p>
+        <p><b>Students</b> (esp. Year 1), <b>academic staff</b> &amp; <b>visitors</b>.</p>
+        <div class="people">
+          <div class="person"><img src="assets/portraits/member-3.jpg" alt=""><b>Ng Jing Xun</b></div>
+          <div class="person"><img src="assets/portraits/member-2.jpg" alt=""><b>Looi Yu Zhi</b></div>
+        </div>
+      </div>
+      <div class="card method neon">
+        <div class="top"><span class="num">03</span><div class="icon"><svg aria-hidden="true"><use href="#i-eye"/></svg></div></div>
+        <h3>Observation</h3>
+        <p class="stat">6 floors</p>
+        <p><b>Blocks A &amp; B</b>, levels 1–3: corridors, signage, lifts &amp; wayfinding.</p>
+        <div class="people">
+          <div class="person"><img src="assets/portraits/member-4.jpg" alt=""><b>Tai Yun Yi</b></div>
+          <div class="person"><img src="assets/portraits/member-1.jpg" alt=""><b>Low Guan Hoong</b></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="foot-rule"></div>
+  <div class="foot-tab left">FSKTMAP · PROGRESS 5</div>
+  <div class="foot-tab right">02</div>
+</section>
+
+<!-- 03 · Method 1: interview procedure -->
+<section class="slide" aria-label="Method 1: interview procedure">
+  <div class="kicker">Method 1 · Interview</div>
+  <h2 class="h">The <span class="accent">Interview</span></h2>
+  <div class="body">
+    <div class="meta">
+      <div class="box"><span class="tag">Target</span><p>2 admin/facility staff · 2 OKU students</p></div>
+      <div class="box"><span class="tag">Led by</span>
+        <div class="people">
+          <div class="person"><img src="assets/portraits/member-3.jpg" alt=""><div><b>Ng Jing Xun</b><small>System Analyst</small></div></div>
+          <div class="person"><img src="assets/portraits/member-5.jpg" alt=""><div><b>Yong Jun Onn</b><small>Project Manager</small></div></div>
+        </div>
+      </div>
+    </div>
+    <div class="steps">
+      <div class="card">
+        <div class="top"><span class="num">01</span><div class="icon"><svg aria-hidden="true"><use href="#i-calendar"/></svg></div></div>
+        <h3>Prepare</h3>
+        <p>Schedule <b>20-minute semi-structured</b> interviews and share a <b>project overview</b> beforehand.</p>
+      </div>
+      <div class="arrow"><svg aria-hidden="true"><use href="#i-arrow"/></svg></div>
+      <div class="card">
+        <div class="top"><span class="num">02</span><div class="icon"><svg aria-hidden="true"><use href="#i-present"/></svg></div></div>
+        <h3>Execute</h3>
+        <p>Present the concept with <b>sketches</b>: <b>3D map, routing &amp; OKU stair-avoidance</b>. Then ask the questions.</p>
+      </div>
+      <div class="arrow"><svg aria-hidden="true"><use href="#i-arrow"/></svg></div>
+      <div class="card neon">
+        <div class="top"><span class="num">03</span><div class="icon"><svg aria-hidden="true"><use href="#i-file"/></svg></div></div>
+        <h3>Document</h3>
+        <p>Summarize <b>room labels</b>, <b>approval needs</b> &amp; <b>step-free rules</b> into specs and the <b>room dataset</b>.</p>
+      </div>
+    </div>
+  </div>
+  <div class="foot-rule"></div>
+  <div class="foot-tab left">FSKTMAP · PROGRESS 5</div>
+  <div class="foot-tab right">03</div>
+</section>
+
+<!-- 04 · Method 1: interview questions -->
+<section class="slide" aria-label="Method 1: interview questions">
+  <div class="kicker">Method 1 · Interview</div>
+  <h2 class="h">Interview <span class="accent">Questions</span></h2>
+  <div class="body">
+    <div class="qs">
+      <div class="q"><span class="qid">Q1</span><h3>Floor Plan Accuracy</h3><p>Do the <b>schematics</b> for Blocks A &amp; B (L1–3) reflect all <b>room names</b> and <b>recent renovations</b>?</p></div>
+      <div class="q"><span class="qid">Q2</span><h3>Room Labelling</h3><p>Which venues get the <b>most directional inquiries</b> (MM5, BK1, MM1), and what are the <b>official names</b> of unnamed or duplicate rooms?</p></div>
+      <div class="q"><span class="qid">Q3</span><h3>Permission &amp; Governance</h3><p>What <b>permission or disclaimer</b> is needed before <b>publishing 3D floor plans</b>?</p></div>
+      <div class="q neon"><span class="qid">Q4</span><h3>OKU Accessibility</h3><p>Which <b>lifts, ramps &amp; corridors</b> are most reliable for wheelchairs, and are any doors <b>locked after hours</b>?</p></div>
+      <div class="q"><span class="qid">Q5</span><h3>ETA &amp; Detours</h3><p>How much extra <b>walking or lift waiting time</b> should the ETA add for <b>stair-free routes</b>?</p></div>
+    </div>
+  </div>
+  <div class="foot-rule"></div>
+  <div class="foot-tab left">FSKTMAP · PROGRESS 5</div>
+  <div class="foot-tab right">04</div>
+</section>
+
+<!-- 05 · Method 2: questionnaire procedure -->
+<section class="slide" aria-label="Method 2: questionnaire procedure">
+  <div class="kicker">Method 2 · Questionnaire</div>
+  <h2 class="h">The <span class="accent">Questionnaire</span></h2>
+  <div class="body">
+    <div class="meta">
+      <div class="box"><span class="tag">Target</span><p>Students (esp. Year 1) · Academic staff · Visitors</p></div>
+      <div class="box"><span class="tag">Led by</span>
+        <div class="people">
+          <div class="person"><img src="assets/portraits/member-3.jpg" alt=""><div><b>Ng Jing Xun</b><small>System Analyst</small></div></div>
+          <div class="person"><img src="assets/portraits/member-2.jpg" alt=""><div><b>Looi Yu Zhi</b><small>Lead Software Developer</small></div></div>
+        </div>
+      </div>
+    </div>
+    <div class="steps">
+      <div class="card">
+        <div class="top"><span class="num">01</span><div class="icon"><svg aria-hidden="true"><use href="#i-pencil"/></svg></div></div>
+        <h3>Design &amp; Pilot</h3>
+        <p>A <b>3-minute Google Form</b> with <b>no personal data</b>, pilot-tested with <b>3 classmates</b>.</p>
+      </div>
+      <div class="arrow"><svg aria-hidden="true"><use href="#i-arrow"/></svg></div>
+      <div class="card">
+        <div class="top"><span class="num">02</span><div class="icon"><svg aria-hidden="true"><use href="#i-send"/></svg></div></div>
+        <h3>Distribute</h3>
+        <p>Via <b>batch WhatsApp/Telegram</b> groups and <b>QR codes</b> in Block A &amp; B lobbies. Target: <b>40+ responses</b>.</p>
+      </div>
+      <div class="arrow"><svg aria-hidden="true"><use href="#i-arrow"/></svg></div>
+      <div class="card neon">
+        <div class="top"><span class="num">03</span><div class="icon"><svg aria-hidden="true"><use href="#i-chart"/></svg></div></div>
+        <h3>Analyze</h3>
+        <p>Compile <b>percentages &amp; average ratings</b> to prioritize requirements and <b>device preferences</b>.</p>
+      </div>
+    </div>
+  </div>
+  <div class="foot-rule"></div>
+  <div class="foot-tab left">FSKTMAP · PROGRESS 5</div>
+  <div class="foot-tab right">05</div>
+</section>
+
+<!-- 06 · Method 2: questionnaire items -->
+<section class="slide" aria-label="Method 2: questionnaire items">
+  <div class="kicker">Method 2 · Questionnaire</div>
+  <h2 class="h">Questionnaire <span class="accent">Items</span></h2>
+  <div class="body">
+    <div class="form">
+      <div class="field">
+        <div class="qline"><span class="qn">Q1</span><p class="qt">Your role at FSKTM?</p></div>
+        <div class="opts"><span>Year 1</span><span>Year 2–4</span><span>Postgrad</span><span>Staff</span><span>Visitor</span></div>
+      </div>
+      <div class="field">
+        <div class="qline"><span class="qn">Q2</span><p class="qt">Main device on campus? <small>→ mobile optimization</small></p></div>
+        <div class="opts"><span>Android phone</span><span>iPhone</span><span>Laptop</span></div>
+      </div>
+      <div class="field">
+        <div class="qline"><span class="qn">Q3</span><p class="qt">Ever late or confused finding a room?</p></div>
+        <div class="opts"><span>Frequently</span><span>Sometimes</span><span>Rarely</span><span>Never</span></div>
+      </div>
+      <div class="field">
+        <div class="qline"><span class="qn">Q4</span><p class="qt">Hardest rooms or routes to locate?</p></div>
+        <div class="opts multi"><span>MM5</span><span>BK1</span><span>MM1</span><span>Lecturer offices</span><span>OKU lift routes</span></div>
+      </div>
+      <div class="field wide neon">
+        <div class="qline"><span class="qn">Q5</span><p class="qt">Rate each feature from 1 (not useful) to 5 (essential)</p></div>
+        <div class="opts scale"><span>3D multi-floor map<b>1–5</b></span><span>Entrance photo reference<b>1–5</b></span><span>Step-by-step text<b>1–5</b></span><span>Dynamic ETA<b>1–5</b></span><span>OKU stair-free toggle<b>1–5</b></span></div>
+      </div>
+      <div class="field">
+        <div class="qline"><span class="qn">Q6</span><p class="qt">How smoothly do heavy pages load? <small>→ 3D performance</small></p></div>
+        <div class="opts"><span>Smooth</span><span>Moderate</span><span>Slow</span></div>
+      </div>
+      <div class="field">
+        <div class="qline"><span class="qn">Q7</span><p class="qt">Other landmarks or features to include?</p></div>
+        <div class="opts open"><span>e.g. OKU restrooms, surau, water dispensers…</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="foot-rule"></div>
+  <div class="foot-tab left">FSKTMAP · PROGRESS 5</div>
+  <div class="foot-tab right">06</div>
+</section>
+
+<!-- 07 · Method 3: observation procedure -->
+<section class="slide" aria-label="Method 3: observation procedure">
+  <div class="kicker">Method 3 · Observation</div>
+  <h2 class="h">The <span class="accent">Observation</span></h2>
+  <div class="body">
+    <div class="meta">
+      <div class="box"><span class="tag">Scope</span><p>Blocks A &amp; B, L1–3: corridors, signage, lifts &amp; wayfinding</p></div>
+      <div class="box"><span class="tag">Led by</span>
+        <div class="people">
+          <div class="person"><img src="assets/portraits/member-4.jpg" alt=""><div><b>Tai Yun Yi</b><small>QA &amp; Test Engineer</small></div></div>
+          <div class="person"><img src="assets/portraits/member-1.jpg" alt=""><div><b>Low Guan Hoong</b><small>Network Engineer</small></div></div>
+        </div>
+      </div>
+    </div>
+    <div class="steps">
+      <div class="card">
+        <div class="top"><span class="num">01</span><div class="icon"><svg aria-hidden="true"><use href="#i-users"/></svg></div></div>
+        <h3>Shadow Users</h3>
+        <p>Follow <b>3–4 first-years or visitors</b> to MM5, BK1 and a Level 3 lab; record <b>wrong turns, hesitation</b> &amp; <b>walking time</b>.</p>
+      </div>
+      <div class="arrow"><svg aria-hidden="true"><use href="#i-arrow"/></svg></div>
+      <div class="card">
+        <div class="top"><span class="num">02</span><div class="icon"><svg aria-hidden="true"><use href="#i-clipboard"/></svg></div></div>
+        <h3>Audit Facilities</h3>
+        <p>Walk <b>every corridor</b> with printed plans: check <b>door plaques</b>, photograph <b>obscured entrances</b>, inspect <b>lifts &amp; ramps</b>.</p>
+      </div>
+      <div class="arrow"><svg aria-hidden="true"><use href="#i-arrow"/></svg></div>
+      <div class="card neon">
+        <div class="top"><span class="num">03</span><div class="icon"><svg aria-hidden="true"><use href="#i-database"/></svg></div></div>
+        <h3>Prepare Data</h3>
+        <p>Log discrepancies to build an accurate <b>room inventory</b> and <b>step-free node map</b> before design.</p>
+      </div>
+    </div>
+  </div>
+  <div class="foot-rule"></div>
+  <div class="foot-tab left">FSKTMAP · PROGRESS 5</div>
+  <div class="foot-tab right">07</div>
+</section>
+
+<!-- 08 · Method 3: audit checklist -->
+<section class="slide" aria-label="Method 3: observation and audit checklist">
+  <div class="kicker">Method 3 · Observation</div>
+  <h2 class="h">Audit <span class="accent">Checklist</span></h2>
+  <div class="body">
+    <div class="checks">
+      <div class="check head"><span></span><span>Check item</span><span>What to observe &amp; record</span><span>Status</span></div>
+      <div class="check"><span class="cid">1</span><h3>Room Labels</h3><p>Compare <b>door plaques</b> with the <b>schematic drawings</b>.</p><div class="status"><span>Verified</span><span>Discrepancy</span></div></div>
+      <div class="check"><span class="cid">2</span><h3>Unnamed / Duplicate Rooms</h3><p>Confirm the <b>actual codes &amp; functions</b> of unnamed or double-labelled rooms.</p><div class="status"><span>Verified</span><span>Discrepancy</span></div></div>
+      <div class="check"><span class="cid">3</span><h3>Entrance Visibility &amp; Photos</h3><p>Note <b>hesitation points</b> near MM5 &amp; BK1; capture <b>doorway photos</b>.</p><div class="status"><span>Verified</span><span>Discrepancy</span></div></div>
+      <div class="check neon"><span class="cid">4</span><h3>OKU Lift &amp; Ramp Routes</h3><p>Check <b>lift access, ramp slopes &amp; door widths</b> for stair-free paths.</p><div class="status"><span>Verified</span><span>Discrepancy</span></div></div>
+      <div class="check"><span class="cid">5</span><h3>Baseline Walking Time</h3><p>Time walks from <b>main entrances</b> to key rooms for the <b>ETA formula</b>.</p><div class="status"><span>Verified</span><span>Discrepancy</span></div></div>
+    </div>
+  </div>
+  <div class="foot-rule"></div>
+  <div class="foot-tab left">FSKTMAP · PROGRESS 5</div>
+  <div class="foot-tab right">08</div>
+</section>
+
+<script>
+  // ← / → (or click left/right half) to move, F for fullscreen, #N in the URL opens slide N
+  const slides = [...document.querySelectorAll('.slide')];
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let cur = -1, timer;
+  // tag the pieces that animate in; --i staggers them in reading order
+  [['.kicker, .h, .lead, .op, .arrow, .hero .badge, .hero .title, .hero .tagline, .hero .tab', 'rise'],
+   ['.row > .card, .steps > .card, .meta > .box, .qs > .q, .form > .field, .checks > .check, .hero .member', 'press'],
+   ['.hero .rule', 'draw']].forEach(([sel, fx]) => document.querySelectorAll(sel).forEach(el => { el.dataset.fx = fx; }));
+  slides.forEach(s => s.querySelectorAll('[data-fx]').forEach((el, k) => el.style.setProperty('--i', Math.min(k, 14))));
+  const fit = () => document.documentElement.style.setProperty('--s', Math.min(innerWidth / 1920, innerHeight / 1080));
+  const show = n => {
+    n = Math.max(0, Math.min(slides.length - 1, n));
+    if (n === cur) return;
+    const prev = slides[cur], next = slides[n], dir = n > cur ? 'next' : 'prev';
+    clearTimeout(timer);
+    slides.forEach(s => s.classList.remove('active', 'leaving', 'animate', 'enter-next', 'enter-prev', 'exit-next', 'exit-prev'));
+    void next.offsetWidth; // restart animations on a slide we have shown before
+    next.classList.add('active');
+    if (!reduce) {
+      next.classList.add('animate');
+      if (prev) {
+        prev.classList.add('leaving', 'exit-' + dir);
+        next.classList.add('enter-' + dir);
+        timer = setTimeout(() => { prev.classList.remove('leaving', 'exit-' + dir); next.classList.remove('enter-' + dir); }, 600);
+      }
+    }
+    cur = n;
+    try { history.replaceState(null, '', '#' + (cur + 1)); } catch (e) {}
+  };
+  const fromHash = () => { const n = parseInt(location.hash.slice(1), 10); show(Number.isFinite(n) ? n - 1 : 0); };
+  addEventListener('keydown', e => {
+    if (['ArrowRight', 'ArrowDown', 'PageDown', ' ', 'Enter'].includes(e.key)) { show(cur + 1); e.preventDefault(); }
+    else if (['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace'].includes(e.key)) { show(cur - 1); e.preventDefault(); }
+    else if (e.key === 'Home') show(0);
+    else if (e.key === 'End') show(slides.length - 1);
+    else if (e.key === 'f' || e.key === 'F') document.documentElement.requestFullscreen?.();
+  });
+  // respond on press, not release
+  addEventListener('pointerdown', e => { if (e.button === 0) show(cur + (e.clientX > innerWidth / 2 ? 1 : -1)); });
+  addEventListener('hashchange', fromHash);
+  addEventListener('resize', fit);
+  fit(); fromHash();
+</script>
+</body>
+</html>
