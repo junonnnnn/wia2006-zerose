@@ -16,7 +16,8 @@ Team Zero SE, WIA2006 System Analysis and Design.
 
 | Path | What it is |
 |---|---|
-| `index.html` | The latest deck: Weekly Progress 5, data gathering methods (8 slides) |
+| `index.html` | The latest deck: Weekly Progress 6, current vs. proposed functional decomposition diagram (6 slides) |
+| `week5.html` | Week 5 deck: data gathering methods (8 slides) |
 | `week4.html` | Week 4 deck: baseline project plan (11 slides) |
 | `week3.html` | Week 3 deck: three-step information systems planning (7 slides) |
 | `week2.html` | Week 2 deck: system development methodology (9 slides) |

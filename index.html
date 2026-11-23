@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>FSKTMap · Progress 5</title>
+<title>FSKTMap · Progress 6</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..900&family=Montserrat:wght@700;800&display=swap">
@@ -125,77 +125,81 @@
   .tag.done { background: var(--green); }
   .tags { display: flex; gap: 12px; }
 
-  .top { display: flex; align-items: center; justify-content: space-between; }
-  .card .stat {
-    font-weight: 900; font-size: 64px; line-height: 0.95; letter-spacing: -0.04em; white-space: nowrap;
-    color: var(--green); text-shadow: 5px 5px 0 var(--ink);
+  /* ---------- 02 · current system ---------- */
+  .nosys { display: grid; grid-template-columns: 1.45fr 1fr; gap: 48px; align-items: center; }
+  .nosys .left { display: flex; flex-direction: column; gap: 52px; }
+  .statement {
+    font-weight: 900; font-size: 140px; line-height: 0.9; letter-spacing: -0.04em; text-transform: uppercase;
+  }
+  .statement .accent { display: block; color: var(--green); text-shadow: 7px 7px 0 var(--ink); }
+  .ghost { position: relative; display: flex; flex-direction: column; align-items: center; padding: 10px 0 20px; }
+  .ghost .g {
+    display: grid; place-items: center; border: 4px dashed var(--grey); color: var(--grey); background: var(--paper);
+    font-weight: 800; font-size: 28px; letter-spacing: -0.01em; text-align: center;
+  }
+  .ghost .groot { width: 420px; height: 110px; line-height: 1.2; }
+  .ghost .groot small { display: block; font-family: var(--label); font-size: 18px; letter-spacing: 0.12em; text-transform: uppercase; }
+  .ghost .gv { width: 4px; height: 40px; border-left: 4px dashed var(--grey); }
+  .ghost .gbar { width: 70%; height: 0; border-top: 4px dashed var(--grey); }
+  .ghost .gkids { width: 100%; display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; }
+  .ghost .gkid { display: flex; flex-direction: column; align-items: center; }
+  .ghost .gkid .g { width: 100%; height: 120px; font-size: 54px; }
+  .ghost .stamp {
+    position: absolute; left: 50%; top: 50%; transform: translate(-50%, -30%) rotate(-8deg);
+    padding: 14px 38px; background: var(--neon); color: var(--ink); border: 5px solid var(--ink); box-shadow: 8px 8px 0 var(--ink);
+    font-family: var(--label); font-weight: 800; font-size: 56px; letter-spacing: 0.14em;
   }
 
-  /* ---------- people (who runs each method) ---------- */
-  .people { display: flex; flex-wrap: wrap; gap: 14px 26px; }
-  .person { display: flex; align-items: center; gap: 12px; }
-  .person img { width: 52px; height: 52px; flex: none; border: 3px solid var(--ink); object-fit: cover; background: var(--ph-fill); }
-  .person b { display: block; font-weight: 800; font-size: 24px; line-height: 1.15; letter-spacing: -0.01em; white-space: nowrap; }
-  .person small {
-    display: block; margin-top: 3px; font-family: var(--label); font-weight: 800; font-size: 15px;
-    letter-spacing: 0.1em; text-transform: uppercase; color: var(--grey); white-space: nowrap;
+  /* ---------- 03 · proposed FDD overview ---------- */
+  .ftree { display: flex; flex-direction: column; align-items: center; }
+  .froot {
+    position: relative; padding: 14px 44px 16px; text-align: center;
+    background: var(--ink); color: var(--paper); border: 4px solid var(--ink); box-shadow: 8px 8px 0 var(--neon);
   }
+  .froot b { display: block; color: var(--paper); font-weight: 900; font-size: 40px; letter-spacing: -0.02em; }
+  .froot span { display: block; margin-top: 2px; font-size: 22px; font-weight: 600; color: #D1D5DB; }
+  .froot::after { content: ""; position: absolute; left: 50%; top: 100%; width: 4px; height: 30px; margin-left: -2px; background: var(--ink); }
+  .fns { position: relative; width: 100%; margin-top: 30px; padding-top: 24px; display: grid; grid-template-columns: repeat(7, 1fr); gap: 0 14px; }
+  .fns::before { content: ""; position: absolute; top: 0; height: 4px; background: var(--ink); left: calc((100% - 84px) / 14 - 2px); right: calc((100% - 84px) / 14 - 2px); }
+  .ocol { display: flex; flex-direction: column; }
+  .fn {
+    position: relative; min-height: 86px; display: flex; flex-direction: column; justify-content: center; padding: 8px 12px; text-align: center;
+    background: var(--green); color: var(--paper); border: 4px solid var(--ink); box-shadow: 5px 5px 0 var(--ink);
+  }
+  .fn::before { content: ""; position: absolute; left: 50%; top: -28px; width: 4px; height: 24px; margin-left: -2px; background: var(--ink); }
+  .fn small { font-family: var(--label); font-weight: 800; font-size: 16px; letter-spacing: 0.12em; }
+  .fn b { color: var(--paper); font-weight: 900; font-size: 22px; line-height: 1.1; letter-spacing: -0.01em; text-transform: uppercase; }
+  .mini { list-style: none; margin: 0 0 0 14px; padding: 14px 0 0 12px; border-left: 3px solid var(--ink); display: flex; flex-direction: column; gap: 8px; }
+  .mini li {
+    position: relative; padding: 5px 9px; background: var(--paper); border: 2px solid var(--ink);
+    font-weight: 700; font-size: 19px; line-height: 1.2; letter-spacing: -0.01em;
+  }
+  .mini li::before { content: ""; position: absolute; left: -16px; top: 50%; width: 12px; height: 3px; margin-top: -1px; background: var(--ink); }
+  .mini li.neon { box-shadow: 4px 4px 0 var(--neon); }
+  .mini .n, .fsub .n { color: var(--green); font-weight: 900; }
 
-  /* ---------- 02 · overview ---------- */
-  .method { gap: 14px; }
-  .method h3 { font-size: 44px; }
-  .method .people { margin-top: auto; padding-top: 18px; border-top: 3px solid var(--ink); }
-
-  /* ---------- method slides: target + led-by band, then 3 steps ---------- */
-  .meta { display: grid; grid-template-columns: 1fr auto; gap: 32px; }
-  .meta .box { display: flex; align-items: center; gap: 24px; padding: 18px 26px; background: var(--paper); border: 4px solid var(--ink); box-shadow: 6px 6px 0 var(--ink); }
-  .meta .box > p { font-weight: 800; font-size: 28px; line-height: 1.25; letter-spacing: -0.015em; color: var(--ink-2); }
-  .steps { display: grid; grid-template-columns: 1fr 72px 1fr 72px 1fr; }
-  .steps .card { gap: 12px; }
-  .steps h3 { font-size: 40px; }
-
-  /* ---------- 04 · interview questions ---------- */
-  .qs { display: flex; flex-direction: column; gap: 16px; }
-  .q { display: flex; align-items: stretch; min-height: 96px; background: var(--paper); border: 4px solid var(--ink); box-shadow: 6px 6px 0 var(--ink); }
-  .q.neon { box-shadow: 6px 6px 0 var(--neon); }
-  .q .qid { width: 100px; flex: none; display: grid; place-items: center; background: var(--ink); color: var(--paper); font-weight: 900; font-size: 36px; letter-spacing: -0.02em; }
-  .q.neon .qid { background: var(--green); }
-  .q h3 { width: 400px; flex: none; align-self: center; padding: 0 28px; font-weight: 900; font-size: 30px; line-height: 1.1; letter-spacing: -0.02em; text-transform: uppercase; }
-  .q p { flex: 1; align-self: center; padding: 14px 30px 14px 0; font-size: 26px; font-weight: 500; line-height: 1.3; color: var(--body); }
-
-  /* ---------- 06 · questionnaire form ---------- */
-  .form { display: grid; grid-template-columns: 1fr 1fr; gap: 20px 36px; }
-  .field { display: flex; flex-direction: column; gap: 12px; padding: 16px 22px 18px; background: var(--paper); border: 4px solid var(--ink); box-shadow: 6px 6px 0 var(--ink); }
-  .field.neon { box-shadow: 6px 6px 0 var(--neon); }
-  .field.wide { grid-column: span 2; }
-  .qline { display: flex; align-items: center; gap: 16px; }
-  .qn { flex: none; padding: 6px 10px; background: var(--ink); color: var(--paper); font-family: var(--label); font-weight: 800; font-size: 20px; letter-spacing: 0.12em; }
-  .neon .qn { background: var(--green); }
-  .qt { font-weight: 800; font-size: 27px; line-height: 1.2; letter-spacing: -0.015em; }
-  .qt small { font-weight: 600; font-size: 22px; color: var(--grey); letter-spacing: 0; }
-  .opts { display: flex; flex-wrap: wrap; gap: 10px; }
-  .opts span { display: inline-flex; align-items: center; gap: 9px; padding: 5px 12px; border: 2px solid var(--ink); font-weight: 700; font-size: 21px; white-space: nowrap; }
-  .opts span::before { content: ""; width: 13px; height: 13px; flex: none; border: 2px solid var(--ink); border-radius: 50%; }
-  .opts.multi span::before { border-radius: 0; }
-  .opts.scale span::before { display: none; }
-  .opts.scale span b { margin-left: 4px; padding: 0 6px; background: var(--ink); color: var(--paper); font-size: 17px; }
-  .opts.open span { flex: 1; border-style: dashed; color: var(--grey); font-weight: 600; font-style: italic; }
-  .opts.open span::before { display: none; }
-
-  /* ---------- 08 · audit checklist ---------- */
-  .checks { display: flex; flex-direction: column; gap: 14px; }
-  .check { display: grid; grid-template-columns: 90px 380px 1fr 230px; min-height: 92px; background: var(--paper); border: 4px solid var(--ink); box-shadow: 6px 6px 0 var(--ink); }
-  .check.neon { box-shadow: 6px 6px 0 var(--neon); }
-  .check .cid { display: grid; place-items: center; background: var(--ink); color: var(--paper); font-weight: 900; font-size: 34px; }
-  .check.neon .cid { background: var(--green); }
-  .check h3 { align-self: center; padding: 0 24px; font-weight: 900; font-size: 27px; line-height: 1.1; letter-spacing: -0.02em; text-transform: uppercase; }
-  .check p { align-self: center; padding: 12px 26px 12px 0; font-size: 25px; font-weight: 500; line-height: 1.3; color: var(--body); }
-  .check .status { display: flex; flex-direction: column; justify-content: center; gap: 8px; padding: 0 22px; border-left: 4px solid var(--ink); }
-  .check .status span { display: flex; align-items: center; gap: 10px; font-family: var(--label); font-weight: 800; font-size: 16px; letter-spacing: 0.12em; text-transform: uppercase; }
-  .check .status span::before { content: ""; width: 20px; height: 20px; flex: none; border: 3px solid var(--ink); }
-  .check.head { min-height: 0; box-shadow: none; background: var(--ink); color: var(--paper); }
-  .check.head span { padding: 12px 24px; font-family: var(--label); font-weight: 800; font-size: 18px; letter-spacing: 0.12em; text-transform: uppercase; }
-  .check.head span:last-child { border-left: 4px solid var(--paper); padding-left: 22px; }
+  /* ---------- 04–06 · FDD close-ups ---------- */
+  .fdet { display: grid; gap: 40px; }
+  .fdet.c3 { grid-template-columns: repeat(3, 1fr); }
+  .fdet.c2 { grid-template-columns: repeat(2, 1fr); gap: 56px; }
+  .dcol { display: flex; flex-direction: column; }
+  .fhead {
+    display: flex; align-items: center; gap: 18px; padding: 14px 22px;
+    background: var(--ink); color: var(--paper); border: 4px solid var(--ink); box-shadow: 6px 6px 0 var(--neon);
+  }
+  .fhead small { flex: none; padding: 4px 9px; background: var(--green); font-family: var(--label); font-weight: 800; font-size: 20px; letter-spacing: 0.1em; }
+  .fhead b { color: var(--paper); font-weight: 900; font-size: 32px; line-height: 1.1; letter-spacing: -0.02em; text-transform: uppercase; }
+  .fsubs { list-style: none; margin-left: 26px; padding-top: 18px; border-left: 4px solid var(--ink); display: flex; flex-direction: column; gap: 12px; }
+  .fsub {
+    position: relative; margin-left: 24px; padding: 10px 16px 11px;
+    background: var(--paper); border: 3px solid var(--ink); box-shadow: 5px 5px 0 var(--ink);
+  }
+  .fsub.neon { box-shadow: 5px 5px 0 var(--neon); }
+  .fsub::before { content: ""; position: absolute; left: -27px; top: 50%; width: 24px; height: 4px; margin-top: -2px; background: var(--ink); }
+  .fsub h4 { font-weight: 800; font-size: 27px; line-height: 1.2; letter-spacing: -0.015em; }
+  .fsub p { margin-top: 2px; font-size: 22px; font-weight: 500; line-height: 1.3; color: var(--body); }
+  .fdet.c2 .fsub h4 { font-size: 30px; }
+  .fdet.c2 .fsub p { font-size: 24px; }
 
   /* ---------- 01 · hero ---------- */
   .hero .badges { position: absolute; left: 60px; top: 137px; display: flex; gap: 32px; }
@@ -312,21 +316,21 @@
 </svg>
 
 <!-- 01 · Hero -->
-<section class="slide hero" aria-label="FSKTMap progress 5 title slide">
+<section class="slide hero" aria-label="FSKTMap progress 6 title slide">
   <div class="badges">
     <div class="badge badge--team">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
       Team Zero SE
     </div>
     <div class="badge badge--course">WIA2006 · System Analysis &amp; Design</div>
-    <div class="badge badge--week">Progress 5</div>
+    <div class="badge badge--week">Progress 6</div>
   </div>
 
   <h1 class="title">FSKT<span class="accent">MAP</span></h1>
 
   <div class="tagline">
-    <p class="line1">DATA GATHERING METHODS</p>
-    <p class="line2">INTERVIEW · QUESTIONNAIRE · OBSERVATION.</p>
+    <p class="line1">FUNCTIONAL DECOMPOSITION DIAGRAM</p>
+    <p class="line2">FROM NO SYSTEM TO 7 CORE FUNCTIONS.</p>
   </div>
 
   <div class="rule"></div>
@@ -358,243 +362,155 @@
   </div>
 </section>
 
-<!-- 02 · Overview: three methods -->
-<section class="slide" aria-label="Overview: three data gathering methods">
-  <div class="kicker">Data Gathering · Overview</div>
-  <h2 class="h">Three <span class="accent">Methods</span></h2>
-  <div class="body">
-    <p class="lead">Three <b>complementary</b> methods to gather accurate <b>user &amp; system requirements</b>.</p>
-    <div class="row">
-      <div class="card method">
-        <div class="top"><span class="num">01</span><div class="icon"><svg aria-hidden="true"><use href="#i-chat"/></svg></div></div>
-        <h3>Interview</h3>
-        <p class="stat">4 people</p>
-        <p><b>Admin/facility staff</b> &amp; <b>OKU students</b>, 20 minutes each.</p>
-        <div class="people">
-          <div class="person"><img src="assets/portraits/member-3.jpg" alt=""><b>Ng Jing Xun</b></div>
-          <div class="person"><img src="assets/portraits/member-5.jpg" alt=""><b>Yong Jun Onn</b></div>
-        </div>
-      </div>
-      <div class="card method">
-        <div class="top"><span class="num">02</span><div class="icon"><svg aria-hidden="true"><use href="#i-clipboard"/></svg></div></div>
-        <h3>Questionnaire</h3>
-        <p class="stat">40+ replies</p>
-        <p><b>Students</b> (esp. Year 1), <b>academic staff</b> &amp; <b>visitors</b>.</p>
-        <div class="people">
-          <div class="person"><img src="assets/portraits/member-3.jpg" alt=""><b>Ng Jing Xun</b></div>
-          <div class="person"><img src="assets/portraits/member-2.jpg" alt=""><b>Looi Yu Zhi</b></div>
-        </div>
-      </div>
-      <div class="card method neon">
-        <div class="top"><span class="num">03</span><div class="icon"><svg aria-hidden="true"><use href="#i-eye"/></svg></div></div>
-        <h3>Observation</h3>
-        <p class="stat">6 floors</p>
-        <p><b>Blocks A &amp; B</b>, levels 1–3: corridors, signage, lifts &amp; wayfinding.</p>
-        <div class="people">
-          <div class="person"><img src="assets/portraits/member-4.jpg" alt=""><b>Tai Yun Yi</b></div>
-          <div class="person"><img src="assets/portraits/member-1.jpg" alt=""><b>Low Guan Hoong</b></div>
-        </div>
-      </div>
+<!-- 02 · Current system -->
+<section class="slide" aria-label="Current system: there is no current system">
+  <div class="kicker">FDD · Current System</div>
+  <div class="body nosys">
+    <div class="left">
+      <h2 class="statement">There is<span class="accent">no current</span><span class="accent">system</span></h2>
+      <p class="lead">Students and visitors rely only on <b>static floor plans</b> and <b>physical signage</b>, so there are <b>no functions to decompose</b>.</p>
+    </div>
+    <div class="ghost" aria-hidden="true">
+      <div class="g groot"><span>0.0 Current System<small>No digital system</small></span></div>
+      <div class="gv"></div>
+      <div class="gbar"></div>
+      <div class="gkids"><div class="gkid"><div class="gv"></div><div class="g">?</div></div><div class="gkid"><div class="gv"></div><div class="g">?</div></div><div class="gkid"><div class="gv"></div><div class="g">?</div></div></div>
+      <div class="stamp">NONE</div>
     </div>
   </div>
   <div class="foot-rule"></div>
-  <div class="foot-tab left">FSKTMAP · PROGRESS 5</div>
+  <div class="foot-tab left">FSKTMAP · PROGRESS 6</div>
   <div class="foot-tab right">02</div>
 </section>
 
-<!-- 03 · Method 1: interview procedure -->
-<section class="slide" aria-label="Method 1: interview procedure">
-  <div class="kicker">Method 1 · Interview</div>
-  <h2 class="h">The <span class="accent">Interview</span></h2>
+<!-- 03 · Proposed system: full FDD -->
+<section class="slide" aria-label="The proposed system: functional decomposition diagram">
+  <div class="kicker">FDD · Proposed System</div>
+  <h2 class="h">The Proposed <span class="accent">System</span></h2>
   <div class="body">
-    <div class="meta">
-      <div class="box"><span class="tag">Target</span><p>2 admin/facility staff · 2 OKU students</p></div>
-      <div class="box"><span class="tag">Led by</span>
-        <div class="people">
-          <div class="person"><img src="assets/portraits/member-3.jpg" alt=""><div><b>Ng Jing Xun</b><small>System Analyst</small></div></div>
-          <div class="person"><img src="assets/portraits/member-5.jpg" alt=""><div><b>Yong Jun Onn</b><small>Project Manager</small></div></div>
-        </div>
-      </div>
-    </div>
-    <div class="steps">
-      <div class="card">
-        <div class="top"><span class="num">01</span><div class="icon"><svg aria-hidden="true"><use href="#i-calendar"/></svg></div></div>
-        <h3>Prepare</h3>
-        <p>Schedule <b>20-minute semi-structured</b> interviews and share a <b>project overview</b> beforehand.</p>
-      </div>
-      <div class="arrow"><svg aria-hidden="true"><use href="#i-arrow"/></svg></div>
-      <div class="card">
-        <div class="top"><span class="num">02</span><div class="icon"><svg aria-hidden="true"><use href="#i-present"/></svg></div></div>
-        <h3>Execute</h3>
-        <p>Present the concept with <b>sketches</b>: <b>3D map, routing &amp; OKU stair-avoidance</b>. Then ask the questions.</p>
-      </div>
-      <div class="arrow"><svg aria-hidden="true"><use href="#i-arrow"/></svg></div>
-      <div class="card neon">
-        <div class="top"><span class="num">03</span><div class="icon"><svg aria-hidden="true"><use href="#i-file"/></svg></div></div>
-        <h3>Document</h3>
-        <p>Summarize <b>room labels</b>, <b>approval needs</b> &amp; <b>step-free rules</b> into specs and the <b>room dataset</b>.</p>
+    <div class="ftree">
+      <div class="froot"><b>0.0 FSKTMap</b><span>Interactive 3D map of FSKTM Block A &amp; Block B</span></div>
+      <div class="fns">
+        <div class="ocol"><div class="fn"><small>1.0</small><b>Explore 3D Map</b></div><ul class="mini"><li class="m"><span class="n">1.1</span> Switch View Mode</li><li class="m"><span class="n">1.2</span> Select Floor</li><li class="m"><span class="n">1.3</span> Change Camera View</li><li class="m"><span class="n">1.4</span> Filter Room Categories</li><li class="m"><span class="n">1.5</span> Set Display Options</li></ul></div>
+        <div class="ocol"><div class="fn"><small>2.0</small><b>Find Rooms</b></div><ul class="mini"><li class="m"><span class="n">2.1</span> Search Rooms</li><li class="m"><span class="n">2.2</span> Browse by Category</li><li class="m"><span class="n">2.3</span> Select Room on Map</li><li class="m"><span class="n">2.4</span> View Room Details</li><li class="m"><span class="n">2.5</span> Share Room Link</li></ul></div>
+        <div class="ocol"><div class="fn"><small>3.0</small><b>Get Directions</b></div><ul class="mini"><li class="m"><span class="n">3.1</span> Choose Destination</li><li class="m"><span class="n">3.2</span> Rank Entrances</li><li class="m neon"><span class="n">3.3</span> Calculate Route</li><li class="m"><span class="n">3.4</span> Draw Route in 3D</li><li class="m"><span class="n">3.5</span> Show Steps &amp; ETA</li></ul></div>
+        <div class="ocol"><div class="fn"><small>4.0</small><b>Street View</b></div><ul class="mini"><li class="m"><span class="n">4.1</span> Pick a Walkway Spot</li><li class="m"><span class="n">4.2</span> View Photo</li><li class="m"><span class="n">4.3</span> Walk &amp; Turn</li><li class="m"><span class="n">4.4</span> Change Floor</li><li class="m"><span class="n">4.5</span> Show Mini-Map</li></ul></div>
+        <div class="ocol"><div class="fn"><small>5.0</small><b>Report Facility Issues</b></div><ul class="mini"><li class="m"><span class="n">5.1</span> Enter Fault Details</li><li class="m"><span class="n">5.2</span> Attach Photo</li><li class="m"><span class="n">5.3</span> Validate Submission</li><li class="m"><span class="n">5.4</span> Save Report</li><li class="m"><span class="n">5.5</span> Notify Facility Team</li></ul></div>
+        <div class="ocol"><div class="fn"><small>6.0</small><b>Manage Reports</b></div><ul class="mini"><li class="m"><span class="n">6.1</span> Register Managers</li><li class="m"><span class="n">6.2</span> Update Report Status</li><li class="m"><span class="n">6.3</span> Record Status History</li><li class="m"><span class="n">6.4</span> Retry Failed Posts</li><li class="m"><span class="n">6.5</span> Open Room on Map</li></ul></div>
+        <div class="ocol"><div class="fn"><small>7.0</small><b>Maintain Map Content</b></div><ul class="mini"><li class="m"><span class="n">7.1</span> Update Floor Plan Data</li><li class="m"><span class="n">7.2</span> Process Street Photos</li><li class="m"><span class="n">7.3</span> Add Room Photos</li></ul></div>
       </div>
     </div>
   </div>
   <div class="foot-rule"></div>
-  <div class="foot-tab left">FSKTMAP · PROGRESS 5</div>
+  <div class="foot-tab left">FSKTMAP · PROGRESS 6</div>
   <div class="foot-tab right">03</div>
 </section>
 
-<!-- 04 · Method 1: interview questions -->
-<section class="slide" aria-label="Method 1: interview questions">
-  <div class="kicker">Method 1 · Interview</div>
-  <h2 class="h">Interview <span class="accent">Questions</span></h2>
+<!-- 04 · Proposed FDD close-up: 1.0–3.0 -->
+<section class="slide" aria-label="Proposed FDD close-up: functions 1.0–3.0">
+  <div class="kicker">Proposed FDD · 1.0–3.0</div>
+  <h2 class="h">Core <span class="accent">Navigation</span></h2>
   <div class="body">
-    <div class="qs">
-      <div class="q"><span class="qid">Q1</span><h3>Floor Plan Accuracy</h3><p>Do the <b>schematics</b> for Blocks A &amp; B (L1–3) reflect all <b>room names</b> and <b>recent renovations</b>?</p></div>
-      <div class="q"><span class="qid">Q2</span><h3>Room Labelling</h3><p>Which venues get the <b>most directional inquiries</b> (MM5, BK1, MM1), and what are the <b>official names</b> of unnamed or duplicate rooms?</p></div>
-      <div class="q"><span class="qid">Q3</span><h3>Permission &amp; Governance</h3><p>What <b>permission or disclaimer</b> is needed before <b>publishing 3D floor plans</b>?</p></div>
-      <div class="q neon"><span class="qid">Q4</span><h3>OKU Accessibility</h3><p>Which <b>lifts, ramps &amp; corridors</b> are most reliable for wheelchairs, and are any doors <b>locked after hours</b>?</p></div>
-      <div class="q"><span class="qid">Q5</span><h3>ETA &amp; Detours</h3><p>How much extra <b>walking or lift waiting time</b> should the ETA add for <b>stair-free routes</b>?</p></div>
+    <div class="fdet c3">
+      <div class="dcol">
+        <div class="fhead"><small>1.0</small><b>Explore 3D Map</b></div>
+        <ul class="fsubs">
+          <li class="fsub"><h4><span class="n">1.1</span> Switch View Mode</h4><p>stacked, exploded or single floor</p></li>
+          <li class="fsub"><h4><span class="n">1.2</span> Select Floor</h4><p>Block A &amp; B, levels 1–3</p></li>
+          <li class="fsub"><h4><span class="n">1.3</span> Change Camera View</h4><p>3D, top-down, fit, face north</p></li>
+          <li class="fsub"><h4><span class="n">1.4</span> Filter Room Categories</h4><p>legend toggles, labels follow zoom</p></li>
+          <li class="fsub"><h4><span class="n">1.5</span> Set Display Options</h4><p>soft shading, floor separation</p></li>
+        </ul>
+      </div>
+      <div class="dcol">
+        <div class="fhead"><small>2.0</small><b>Find Rooms</b></div>
+        <ul class="fsubs">
+          <li class="fsub"><h4><span class="n">2.1</span> Search Rooms</h4><p>by name or code (MM2, CCNA)</p></li>
+          <li class="fsub"><h4><span class="n">2.2</span> Browse by Category</h4><p>labs, lecture rooms, offices, surau</p></li>
+          <li class="fsub"><h4><span class="n">2.3</span> Select Room on Map</h4><p>camera flies in, room highlighted</p></li>
+          <li class="fsub"><h4><span class="n">2.4</span> View Room Details</h4><p>photo, level, type, area, nearby rooms</p></li>
+          <li class="fsub"><h4><span class="n">2.5</span> Share Room Link</h4><p>link opens the room directly</p></li>
+        </ul>
+      </div>
+      <div class="dcol">
+        <div class="fhead"><small>3.0</small><b>Get Directions</b></div>
+        <ul class="fsubs">
+          <li class="fsub"><h4><span class="n">3.1</span> Choose Destination</h4><p>and starting point; swap the two</p></li>
+          <li class="fsub"><h4><span class="n">3.2</span> Rank Entrances</h4><p>by walking time to the destination</p></li>
+          <li class="fsub neon"><h4><span class="n">3.3</span> Calculate Route</h4><p>shortest path; step-free for OKU</p></li>
+          <li class="fsub"><h4><span class="n">3.4</span> Draw Route in 3D</h4><p>marks the floors the route uses</p></li>
+          <li class="fsub"><h4><span class="n">3.5</span> Show Steps &amp; ETA</h4><p>step-by-step text, minutes, metres</p></li>
+        </ul>
+      </div>
     </div>
   </div>
   <div class="foot-rule"></div>
-  <div class="foot-tab left">FSKTMAP · PROGRESS 5</div>
+  <div class="foot-tab left">FSKTMAP · PROGRESS 6</div>
   <div class="foot-tab right">04</div>
 </section>
 
-<!-- 05 · Method 2: questionnaire procedure -->
-<section class="slide" aria-label="Method 2: questionnaire procedure">
-  <div class="kicker">Method 2 · Questionnaire</div>
-  <h2 class="h">The <span class="accent">Questionnaire</span></h2>
+<!-- 05 · Proposed FDD close-up: 4.0–5.0 -->
+<section class="slide" aria-label="Proposed FDD close-up: functions 4.0–5.0">
+  <div class="kicker">Proposed FDD · 4.0–5.0</div>
+  <h2 class="h">Street View &amp; <span class="accent">Reporting</span></h2>
   <div class="body">
-    <div class="meta">
-      <div class="box"><span class="tag">Target</span><p>Students (esp. Year 1) · Academic staff · Visitors</p></div>
-      <div class="box"><span class="tag">Led by</span>
-        <div class="people">
-          <div class="person"><img src="assets/portraits/member-3.jpg" alt=""><div><b>Ng Jing Xun</b><small>System Analyst</small></div></div>
-          <div class="person"><img src="assets/portraits/member-2.jpg" alt=""><div><b>Looi Yu Zhi</b><small>Lead Software Developer</small></div></div>
-        </div>
+    <div class="fdet c2">
+      <div class="dcol">
+        <div class="fhead"><small>4.0</small><b>Street View</b></div>
+        <ul class="fsubs">
+          <li class="fsub"><h4><span class="n">4.1</span> Pick a Walkway Spot</h4><p>walkways light up; tap to enter</p></li>
+          <li class="fsub"><h4><span class="n">4.2</span> View Photo</h4><p>facing the chosen direction</p></li>
+          <li class="fsub"><h4><span class="n">4.3</span> Walk &amp; Turn</h4><p>buttons, arrow keys or swipe</p></li>
+          <li class="fsub"><h4><span class="n">4.4</span> Change Floor</h4><p>by stairs or lift</p></li>
+          <li class="fsub"><h4><span class="n">4.5</span> Show Mini-Map</h4><p>position and heading; tap to jump</p></li>
+        </ul>
       </div>
-    </div>
-    <div class="steps">
-      <div class="card">
-        <div class="top"><span class="num">01</span><div class="icon"><svg aria-hidden="true"><use href="#i-pencil"/></svg></div></div>
-        <h3>Design &amp; Pilot</h3>
-        <p>A <b>3-minute Google Form</b> with <b>no personal data</b>, pilot-tested with <b>3 classmates</b>.</p>
-      </div>
-      <div class="arrow"><svg aria-hidden="true"><use href="#i-arrow"/></svg></div>
-      <div class="card">
-        <div class="top"><span class="num">02</span><div class="icon"><svg aria-hidden="true"><use href="#i-send"/></svg></div></div>
-        <h3>Distribute</h3>
-        <p>Via <b>batch WhatsApp/Telegram</b> groups and <b>QR codes</b> in Block A &amp; B lobbies. Target: <b>40+ responses</b>.</p>
-      </div>
-      <div class="arrow"><svg aria-hidden="true"><use href="#i-arrow"/></svg></div>
-      <div class="card neon">
-        <div class="top"><span class="num">03</span><div class="icon"><svg aria-hidden="true"><use href="#i-chart"/></svg></div></div>
-        <h3>Analyze</h3>
-        <p>Compile <b>percentages &amp; average ratings</b> to prioritize requirements and <b>device preferences</b>.</p>
+      <div class="dcol">
+        <div class="fhead"><small>5.0</small><b>Report Facility Issues</b></div>
+        <ul class="fsubs">
+          <li class="fsub"><h4><span class="n">5.1</span> Enter Fault Details</h4><p>room, fault type, urgency, description</p></li>
+          <li class="fsub"><h4><span class="n">5.2</span> Attach Photo</h4><p>take with camera or upload</p></li>
+          <li class="fsub"><h4><span class="n">5.3</span> Validate Submission</h4><p>check fields, limit repeat submissions</p></li>
+          <li class="fsub"><h4><span class="n">5.4</span> Save Report</h4><p>store report and photo, issue ticket number</p></li>
+          <li class="fsub"><h4><span class="n">5.5</span> Notify Facility Team</h4><p>post the ticket to the Telegram channel</p></li>
+        </ul>
       </div>
     </div>
   </div>
   <div class="foot-rule"></div>
-  <div class="foot-tab left">FSKTMAP · PROGRESS 5</div>
+  <div class="foot-tab left">FSKTMAP · PROGRESS 6</div>
   <div class="foot-tab right">05</div>
 </section>
 
-<!-- 06 · Method 2: questionnaire items -->
-<section class="slide" aria-label="Method 2: questionnaire items">
-  <div class="kicker">Method 2 · Questionnaire</div>
-  <h2 class="h">Questionnaire <span class="accent">Items</span></h2>
+<!-- 06 · Proposed FDD close-up: 6.0–7.0 -->
+<section class="slide" aria-label="Proposed FDD close-up: functions 6.0–7.0">
+  <div class="kicker">Proposed FDD · 6.0–7.0</div>
+  <h2 class="h">Admin <span class="accent">Functions</span></h2>
   <div class="body">
-    <div class="form">
-      <div class="field">
-        <div class="qline"><span class="qn">Q1</span><p class="qt">Your role at FSKTM?</p></div>
-        <div class="opts"><span>Year 1</span><span>Year 2–4</span><span>Postgrad</span><span>Staff</span><span>Visitor</span></div>
+    <div class="fdet c2">
+      <div class="dcol">
+        <div class="fhead"><small>6.0</small><b>Manage Reports</b></div>
+        <ul class="fsubs">
+          <li class="fsub"><h4><span class="n">6.1</span> Register Managers</h4><p>add facility staff by Telegram ID</p></li>
+          <li class="fsub"><h4><span class="n">6.2</span> Update Report Status</h4><p>new → in progress → resolved</p></li>
+          <li class="fsub"><h4><span class="n">6.3</span> Record Status History</h4><p>who changed what, and when</p></li>
+          <li class="fsub"><h4><span class="n">6.4</span> Retry Failed Posts</h4><p>every 5 minutes until delivered</p></li>
+          <li class="fsub"><h4><span class="n">6.5</span> Open Room on Map</h4><p>from the Telegram post's button</p></li>
+        </ul>
       </div>
-      <div class="field">
-        <div class="qline"><span class="qn">Q2</span><p class="qt">Main device on campus? <small>→ mobile optimization</small></p></div>
-        <div class="opts"><span>Android phone</span><span>iPhone</span><span>Laptop</span></div>
-      </div>
-      <div class="field">
-        <div class="qline"><span class="qn">Q3</span><p class="qt">Ever late or confused finding a room?</p></div>
-        <div class="opts"><span>Frequently</span><span>Sometimes</span><span>Rarely</span><span>Never</span></div>
-      </div>
-      <div class="field">
-        <div class="qline"><span class="qn">Q4</span><p class="qt">Hardest rooms or routes to locate?</p></div>
-        <div class="opts multi"><span>MM5</span><span>BK1</span><span>MM1</span><span>Lecturer offices</span><span>OKU lift routes</span></div>
-      </div>
-      <div class="field wide neon">
-        <div class="qline"><span class="qn">Q5</span><p class="qt">Rate each feature from 1 (not useful) to 5 (essential)</p></div>
-        <div class="opts scale"><span>3D multi-floor map<b>1–5</b></span><span>Entrance photo reference<b>1–5</b></span><span>Step-by-step text<b>1–5</b></span><span>Dynamic ETA<b>1–5</b></span><span>OKU stair-free toggle<b>1–5</b></span></div>
-      </div>
-      <div class="field">
-        <div class="qline"><span class="qn">Q6</span><p class="qt">How smoothly do heavy pages load? <small>→ 3D performance</small></p></div>
-        <div class="opts"><span>Smooth</span><span>Moderate</span><span>Slow</span></div>
-      </div>
-      <div class="field">
-        <div class="qline"><span class="qn">Q7</span><p class="qt">Other landmarks or features to include?</p></div>
-        <div class="opts open"><span>e.g. OKU restrooms, surau, water dispensers…</span></div>
+      <div class="dcol">
+        <div class="fhead"><small>7.0</small><b>Maintain Map Content</b></div>
+        <ul class="fsubs">
+          <li class="fsub"><h4><span class="n">7.1</span> Update Floor Plan Data</h4><p>rooms, codes, outlines, walkways</p></li>
+          <li class="fsub"><h4><span class="n">7.2</span> Process Street Photos</h4><p>resize, blur faces and plates, remove GPS</p></li>
+          <li class="fsub"><h4><span class="n">7.3</span> Add Room Photos</h4><p>shown on the room cards</p></li>
+        </ul>
       </div>
     </div>
   </div>
   <div class="foot-rule"></div>
-  <div class="foot-tab left">FSKTMAP · PROGRESS 5</div>
+  <div class="foot-tab left">FSKTMAP · PROGRESS 6</div>
   <div class="foot-tab right">06</div>
-</section>
-
-<!-- 07 · Method 3: observation procedure -->
-<section class="slide" aria-label="Method 3: observation procedure">
-  <div class="kicker">Method 3 · Observation</div>
-  <h2 class="h">The <span class="accent">Observation</span></h2>
-  <div class="body">
-    <div class="meta">
-      <div class="box"><span class="tag">Scope</span><p>Blocks A &amp; B, L1–3: corridors, signage, lifts &amp; wayfinding</p></div>
-      <div class="box"><span class="tag">Led by</span>
-        <div class="people">
-          <div class="person"><img src="assets/portraits/member-4.jpg" alt=""><div><b>Tai Yun Yi</b><small>QA &amp; Test Engineer</small></div></div>
-          <div class="person"><img src="assets/portraits/member-1.jpg" alt=""><div><b>Low Guan Hoong</b><small>Network Engineer</small></div></div>
-        </div>
-      </div>
-    </div>
-    <div class="steps">
-      <div class="card">
-        <div class="top"><span class="num">01</span><div class="icon"><svg aria-hidden="true"><use href="#i-users"/></svg></div></div>
-        <h3>Shadow Users</h3>
-        <p>Follow <b>3–4 first-years or visitors</b> to MM5, BK1 and a Level 3 lab; record <b>wrong turns, hesitation</b> &amp; <b>walking time</b>.</p>
-      </div>
-      <div class="arrow"><svg aria-hidden="true"><use href="#i-arrow"/></svg></div>
-      <div class="card">
-        <div class="top"><span class="num">02</span><div class="icon"><svg aria-hidden="true"><use href="#i-clipboard"/></svg></div></div>
-        <h3>Audit Facilities</h3>
-        <p>Walk <b>every corridor</b> with printed plans: check <b>door plaques</b>, photograph <b>obscured entrances</b>, inspect <b>lifts &amp; ramps</b>.</p>
-      </div>
-      <div class="arrow"><svg aria-hidden="true"><use href="#i-arrow"/></svg></div>
-      <div class="card neon">
-        <div class="top"><span class="num">03</span><div class="icon"><svg aria-hidden="true"><use href="#i-database"/></svg></div></div>
-        <h3>Prepare Data</h3>
-        <p>Log discrepancies to build an accurate <b>room inventory</b> and <b>step-free node map</b> before design.</p>
-      </div>
-    </div>
-  </div>
-  <div class="foot-rule"></div>
-  <div class="foot-tab left">FSKTMAP · PROGRESS 5</div>
-  <div class="foot-tab right">07</div>
-</section>
-
-<!-- 08 · Method 3: audit checklist -->
-<section class="slide" aria-label="Method 3: observation and audit checklist">
-  <div class="kicker">Method 3 · Observation</div>
-  <h2 class="h">Audit <span class="accent">Checklist</span></h2>
-  <div class="body">
-    <div class="checks">
-      <div class="check head"><span></span><span>Check item</span><span>What to observe &amp; record</span><span>Status</span></div>
-      <div class="check"><span class="cid">1</span><h3>Room Labels</h3><p>Compare <b>door plaques</b> with the <b>schematic drawings</b>.</p><div class="status"><span>Verified</span><span>Discrepancy</span></div></div>
-      <div class="check"><span class="cid">2</span><h3>Unnamed / Duplicate Rooms</h3><p>Confirm the <b>actual codes &amp; functions</b> of unnamed or double-labelled rooms.</p><div class="status"><span>Verified</span><span>Discrepancy</span></div></div>
-      <div class="check"><span class="cid">3</span><h3>Entrance Visibility &amp; Photos</h3><p>Note <b>hesitation points</b> near MM5 &amp; BK1; capture <b>doorway photos</b>.</p><div class="status"><span>Verified</span><span>Discrepancy</span></div></div>
-      <div class="check neon"><span class="cid">4</span><h3>OKU Lift &amp; Ramp Routes</h3><p>Check <b>lift access, ramp slopes &amp; door widths</b> for stair-free paths.</p><div class="status"><span>Verified</span><span>Discrepancy</span></div></div>
-      <div class="check"><span class="cid">5</span><h3>Baseline Walking Time</h3><p>Time walks from <b>main entrances</b> to key rooms for the <b>ETA formula</b>.</p><div class="status"><span>Verified</span><span>Discrepancy</span></div></div>
-    </div>
-  </div>
-  <div class="foot-rule"></div>
-  <div class="foot-tab left">FSKTMAP · PROGRESS 5</div>
-  <div class="foot-tab right">08</div>
 </section>
 
 <script>
@@ -603,8 +519,8 @@
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let cur = -1, timer;
   // tag the pieces that animate in; --i staggers them in reading order
-  [['.kicker, .h, .lead, .op, .arrow, .hero .badge, .hero .title, .hero .tagline, .hero .tab', 'rise'],
-   ['.row > .card, .steps > .card, .meta > .box, .qs > .q, .form > .field, .checks > .check, .hero .member', 'press'],
+  [['.kicker, .h, .lead, .statement, .hero .badge, .hero .title, .hero .tagline, .hero .tab', 'rise'],
+   ['.ghost, .froot, .fns > .ocol, .fdet > .dcol, .hero .member', 'press'],
    ['.hero .rule', 'draw']].forEach(([sel, fx]) => document.querySelectorAll(sel).forEach(el => { el.dataset.fx = fx; }));
   slides.forEach(s => s.querySelectorAll('[data-fx]').forEach((el, k) => el.style.setProperty('--i', Math.min(k, 14))));
   const fit = () => document.documentElement.style.setProperty('--s', Math.min(innerWidth / 1920, innerHeight / 1080));
