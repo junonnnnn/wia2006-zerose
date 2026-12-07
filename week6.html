@@ -1,0 +1,561 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FSKTMap · Progress 6</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..900&family=Montserrat:wght@700;800&display=swap">
+<style>
+  :root {
+    --ink: #000000;
+    --ink-2: #111827;
+    --ink-3: #1F2937;
+    --body: #374151;
+    --grey: #6B7280;
+    --green: #16A34A;
+    --neon: #00FF00;
+    --paper: #FFFFFF;
+    --ph-fill: #E5E7EB;
+    --display: 'Inter', 'Arial Black', Arial, sans-serif;
+    --label: 'Montserrat', 'Arial Black', Arial, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body { background: #2A2A2A; overflow: hidden; }
+
+  /* 1920×1080 canvas, one slide at a time, scaled to fit the window */
+  .slide {
+    position: absolute; left: 50%; top: 50%;
+    width: 1920px; height: 1080px;
+    transform: translate(-50%, -50%) scale(var(--s, 1));
+    background: var(--paper); color: var(--ink);
+    font-family: var(--display);
+    overflow: hidden;
+    display: none; flex-direction: column;
+    padding: 72px 96px 140px;
+  }
+  .slide.active { display: flex; }
+
+  /* ---------- header ---------- */
+  .kicker {
+    align-self: flex-start; height: 64px; display: flex; align-items: center;
+    padding: 0 22px 0 26px; background: var(--ink); color: var(--paper);
+    font-family: var(--label); font-weight: 800; font-size: 28px; letter-spacing: 0.12em;
+    text-transform: uppercase; white-space: nowrap; box-shadow: 6px 6px 0 var(--neon);
+  }
+  .h {
+    margin-top: 44px; font-weight: 900; font-size: 112px; line-height: 0.95;
+    letter-spacing: -0.035em; text-transform: uppercase; white-space: nowrap;
+  }
+  .h .accent { color: var(--green); text-shadow: 6px 6px 0 var(--ink); }
+  .body { flex: 1; display: flex; flex-direction: column; gap: 44px; margin-top: 52px; min-height: 0; }
+
+  /* ---------- shared pieces ---------- */
+  b { font-weight: 800; color: var(--ink); }
+  .lead {
+    border-left: 12px solid var(--ink); padding: 4px 0 4px 30px; max-width: 1640px;
+    font-size: 42px; font-weight: 600; line-height: 1.25; letter-spacing: -0.02em; color: var(--ink-2);
+  }
+  .lead b { font-weight: 900; }
+  .row { display: flex; gap: 36px; }
+  .row > * { flex: 1; min-width: 0; }
+  .card {
+    background: var(--paper); border: 4px solid var(--ink); box-shadow: 8px 8px 0 var(--ink);
+    padding: 32px 36px; display: flex; flex-direction: column; gap: 16px;
+  }
+  .card.neon { box-shadow: 8px 8px 0 var(--neon); }
+  .card h3 { font-weight: 900; font-size: 38px; line-height: 1.05; letter-spacing: -0.02em; text-transform: uppercase; }
+  .card p { font-size: 30px; line-height: 1.38; font-weight: 500; color: var(--body); }
+  .tag {
+    align-self: flex-start; background: var(--ink); color: var(--paper);
+    font-family: var(--label); font-weight: 800; font-size: 20px; letter-spacing: 0.12em;
+    padding: 10px 12px 10px 14px; text-transform: uppercase; white-space: nowrap;
+  }
+  .neon .tag { background: var(--green); }
+  .icon { width: 84px; height: 84px; flex: none; background: var(--ink); display: grid; place-items: center; }
+  .icon svg { width: 46px; height: 46px; }
+  .neon .icon { background: var(--green); }
+  .card .code {
+    font-weight: 900; font-size: 84px; line-height: 0.9; letter-spacing: -0.04em; white-space: nowrap;
+    color: var(--green); text-shadow: 5px 5px 0 var(--ink); margin-bottom: 8px;
+  }
+  .num {
+    font-weight: 900; font-size: 96px; line-height: 0.85; letter-spacing: -0.05em;
+    color: var(--green); text-shadow: 5px 5px 0 var(--ink);
+  }
+  .arrow { display: grid; place-items: center; }
+  .arrow svg { width: 56px; height: 56px; }
+
+  /* a labelled strip of boxes: [LABEL] [term] [term] … */
+  .strip { display: flex; align-items: stretch; gap: 16px; }
+  .strip .label {
+    flex: none; display: flex; align-items: center; padding: 0 26px;
+    background: var(--ink); color: var(--paper); box-shadow: 6px 6px 0 var(--neon);
+    font-family: var(--label); font-weight: 800; font-size: 22px; letter-spacing: 0.12em; text-transform: uppercase; white-space: nowrap;
+  }
+  .term {
+    flex: 1 1 auto; display: flex; align-items: center; padding: 22px 24px;
+    border: 4px solid var(--ink); background: var(--paper);
+    font-weight: 900; font-size: 28px; line-height: 1.1; letter-spacing: -0.02em; text-transform: uppercase; white-space: nowrap;
+  }
+  .term.neon { box-shadow: 6px 6px 0 var(--neon); }
+  .op { align-self: center; font-weight: 900; font-size: 64px; line-height: 1; }
+  .formula .term.result { flex: 1.5; }
+  .term.result { background: var(--ink); color: var(--paper); box-shadow: 8px 8px 0 var(--neon); font-size: 34px; }
+  .verdict {
+    display: flex; align-items: center; gap: 28px; padding: 28px 36px;
+    background: var(--green); color: var(--paper); border: 4px solid var(--ink); box-shadow: 8px 8px 0 var(--ink);
+    font-size: 40px; font-weight: 600; line-height: 1.25; letter-spacing: -0.015em;
+  }
+  .verdict b { color: var(--paper); font-weight: 900; }
+  .verdict svg { width: 56px; height: 56px; flex: none; }
+
+  .chips { display: flex; flex-direction: column; gap: 14px; }
+  .chip {
+    display: flex; align-items: center; gap: 18px; padding: 12px 18px; border: 3px solid var(--ink);
+    font-weight: 800; font-size: 28px; line-height: 1.2; letter-spacing: -0.015em;
+  }
+  .chip::before { content: ""; width: 18px; height: 18px; flex: none; background: var(--green); border: 3px solid var(--ink); }
+
+  .icon { color: var(--paper); }
+  .tag.status { display: inline-flex; align-items: center; gap: 10px; }
+  .tag.status svg { width: 20px; height: 20px; }
+  .tag.done { background: var(--green); }
+  .tags { display: flex; gap: 12px; }
+
+  /* ---------- 02 · current system ---------- */
+  .nosys { display: grid; grid-template-columns: 1.45fr 1fr; gap: 48px; align-items: center; }
+  .nosys .left { display: flex; flex-direction: column; gap: 52px; }
+  .statement {
+    font-weight: 900; font-size: 140px; line-height: 0.9; letter-spacing: -0.04em; text-transform: uppercase;
+  }
+  .statement .accent { display: block; color: var(--green); text-shadow: 7px 7px 0 var(--ink); }
+  .ghost { position: relative; display: flex; flex-direction: column; align-items: center; padding: 10px 0 20px; }
+  .ghost .g {
+    display: grid; place-items: center; border: 4px dashed var(--grey); color: var(--grey); background: var(--paper);
+    font-weight: 800; font-size: 28px; letter-spacing: -0.01em; text-align: center;
+  }
+  .ghost .groot { width: 420px; height: 110px; line-height: 1.2; }
+  .ghost .groot small { display: block; font-family: var(--label); font-size: 18px; letter-spacing: 0.12em; text-transform: uppercase; }
+  .ghost .gv { width: 4px; height: 40px; border-left: 4px dashed var(--grey); }
+  .ghost .gbar { width: 70%; height: 0; border-top: 4px dashed var(--grey); }
+  .ghost .gkids { width: 100%; display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; }
+  .ghost .gkid { display: flex; flex-direction: column; align-items: center; }
+  .ghost .gkid .g { width: 100%; height: 120px; font-size: 54px; }
+  .ghost .stamp {
+    position: absolute; left: 50%; top: 50%; transform: translate(-50%, -30%) rotate(-8deg);
+    padding: 14px 38px; background: var(--neon); color: var(--ink); border: 5px solid var(--ink); box-shadow: 8px 8px 0 var(--ink);
+    font-family: var(--label); font-weight: 800; font-size: 56px; letter-spacing: 0.14em;
+  }
+
+  /* ---------- 03 · proposed FDD overview ---------- */
+  .ftree { display: flex; flex-direction: column; align-items: center; }
+  .froot {
+    position: relative; padding: 14px 44px 16px; text-align: center;
+    background: var(--ink); color: var(--paper); border: 4px solid var(--ink); box-shadow: 8px 8px 0 var(--neon);
+  }
+  .froot b { display: block; color: var(--paper); font-weight: 900; font-size: 40px; letter-spacing: -0.02em; }
+  .froot span { display: block; margin-top: 2px; font-size: 22px; font-weight: 600; color: #D1D5DB; }
+  .froot::after { content: ""; position: absolute; left: 50%; top: 100%; width: 4px; height: 30px; margin-left: -2px; background: var(--ink); }
+  .fns { position: relative; width: 100%; margin-top: 30px; padding-top: 24px; display: grid; grid-template-columns: repeat(7, 1fr); gap: 0 14px; }
+  .fns::before { content: ""; position: absolute; top: 0; height: 4px; background: var(--ink); left: calc((100% - 84px) / 14 - 2px); right: calc((100% - 84px) / 14 - 2px); }
+  .ocol { display: flex; flex-direction: column; }
+  .fn {
+    position: relative; min-height: 86px; display: flex; flex-direction: column; justify-content: center; padding: 8px 12px; text-align: center;
+    background: var(--green); color: var(--paper); border: 4px solid var(--ink); box-shadow: 5px 5px 0 var(--ink);
+  }
+  .fn::before { content: ""; position: absolute; left: 50%; top: -28px; width: 4px; height: 24px; margin-left: -2px; background: var(--ink); }
+  .fn small { font-family: var(--label); font-weight: 800; font-size: 16px; letter-spacing: 0.12em; }
+  .fn b { color: var(--paper); font-weight: 900; font-size: 22px; line-height: 1.1; letter-spacing: -0.01em; text-transform: uppercase; }
+  .mini { list-style: none; margin: 0 0 0 14px; padding: 14px 0 0 12px; border-left: 3px solid var(--ink); display: flex; flex-direction: column; gap: 8px; }
+  .mini li {
+    position: relative; padding: 5px 9px; background: var(--paper); border: 2px solid var(--ink);
+    font-weight: 700; font-size: 19px; line-height: 1.2; letter-spacing: -0.01em;
+  }
+  .mini li::before { content: ""; position: absolute; left: -16px; top: 50%; width: 12px; height: 3px; margin-top: -1px; background: var(--ink); }
+  .mini li.neon { box-shadow: 4px 4px 0 var(--neon); }
+  .mini .n, .fsub .n { color: var(--green); font-weight: 900; }
+
+  /* ---------- 04–06 · FDD close-ups ---------- */
+  .fdet { display: grid; gap: 40px; }
+  .fdet.c3 { grid-template-columns: repeat(3, 1fr); }
+  .fdet.c2 { grid-template-columns: repeat(2, 1fr); gap: 56px; }
+  .dcol { display: flex; flex-direction: column; }
+  .fhead {
+    display: flex; align-items: center; gap: 18px; padding: 14px 22px;
+    background: var(--ink); color: var(--paper); border: 4px solid var(--ink); box-shadow: 6px 6px 0 var(--neon);
+  }
+  .fhead small { flex: none; padding: 4px 9px; background: var(--green); font-family: var(--label); font-weight: 800; font-size: 20px; letter-spacing: 0.1em; }
+  .fhead b { color: var(--paper); font-weight: 900; font-size: 32px; line-height: 1.1; letter-spacing: -0.02em; text-transform: uppercase; }
+  .fsubs { list-style: none; margin-left: 26px; padding-top: 18px; border-left: 4px solid var(--ink); display: flex; flex-direction: column; gap: 12px; }
+  .fsub {
+    position: relative; margin-left: 24px; padding: 10px 16px 11px;
+    background: var(--paper); border: 3px solid var(--ink); box-shadow: 5px 5px 0 var(--ink);
+  }
+  .fsub.neon { box-shadow: 5px 5px 0 var(--neon); }
+  .fsub::before { content: ""; position: absolute; left: -27px; top: 50%; width: 24px; height: 4px; margin-top: -2px; background: var(--ink); }
+  .fsub h4 { font-weight: 800; font-size: 27px; line-height: 1.2; letter-spacing: -0.015em; }
+  .fsub p { margin-top: 2px; font-size: 22px; font-weight: 500; line-height: 1.3; color: var(--body); }
+  .fdet.c2 .fsub h4 { font-size: 30px; }
+  .fdet.c2 .fsub p { font-size: 24px; }
+
+  /* ---------- 01 · hero ---------- */
+  .hero .badges { position: absolute; left: 60px; top: 137px; display: flex; gap: 32px; }
+  .hero .badge {
+    height: 80px; display: flex; align-items: center; gap: 18px;
+    font-family: var(--label); font-weight: 800; font-size: 40px;
+    letter-spacing: 0.12em; text-transform: uppercase; white-space: nowrap;
+  }
+  .hero .badge--team { background: var(--ink); color: var(--paper); padding: 0 26px 0 32px; box-shadow: 6px 6px 0 var(--neon); }
+  .hero .badge--team svg { width: 44px; height: 44px; flex: none; }
+  .hero .badge--course { background: var(--paper); color: var(--ink-3); border: 4px solid var(--ink); padding: 0 26px 0 29px; font-weight: 700; font-size: 34px; letter-spacing: 0.1em; }
+  .hero .badge--week { background: var(--green); color: var(--paper); border: 4px solid var(--ink); padding: 0 26px; font-size: 34px; box-shadow: 6px 6px 0 var(--ink); }
+  .hero .title {
+    position: absolute; left: 50px; top: 291px;
+    font-weight: 900; font-size: 330px; line-height: 0.83; letter-spacing: -0.03em; white-space: nowrap;
+  }
+  .hero .title .accent { color: var(--green); text-shadow: 6px 6px 0 var(--ink); }
+  .hero .tagline { position: absolute; left: 47px; top: 636px; border-left: 12px solid var(--ink); padding: 6px 0 6px 33px; }
+  .hero .tagline .line1 { font-weight: 800; font-size: 68px; line-height: 1.08; letter-spacing: -0.04em; color: var(--ink-2); }
+  .hero .tagline .line2 { font-weight: 700; font-size: 54px; line-height: 1.12; letter-spacing: -0.01em; color: var(--grey); }
+  .hero .rule { position: absolute; left: 32px; right: 40px; top: 836px; height: 8px; background: var(--ink); }
+  .hero .tab {
+    position: absolute; top: 823px; height: 40px; padding: 0 18px 0 20px;
+    display: flex; align-items: center; background: var(--ink); color: var(--paper);
+    font-family: var(--label); font-weight: 800; font-size: 22px; letter-spacing: 0.12em;
+  }
+  .hero .tab--team { left: 50px; }
+  .hero .tab--leader { left: 1550px; }
+  .hero .members { position: absolute; left: 32px; top: 873px; display: flex; gap: 28px; }
+  .hero .member { width: 346px; height: 117px; display: flex; background: var(--paper); border: 4px solid var(--ink); box-shadow: 6px 6px 0 var(--ink); }
+  .hero .member--leader { box-shadow: 6px 6px 0 var(--neon); }
+  .hero .portrait { position: relative; width: 106px; flex: none; border-right: 4px solid var(--ink); background: var(--ph-fill); overflow: hidden; }
+  .hero .portrait svg, .hero .portrait img { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .hero .portrait img { object-fit: cover; }
+  .hero .name {
+    flex: 1; display: flex; align-items: center; padding: 0 16px 0 18px;
+    font-weight: 900; font-size: 25px; line-height: 1.25; letter-spacing: -0.03em; text-transform: uppercase;
+  }
+
+  /* ---------- footer ---------- */
+  .foot-rule { position: absolute; left: 32px; right: 40px; top: 1000px; height: 8px; background: var(--ink); }
+  .foot-tab {
+    position: absolute; top: 987px; height: 40px; padding: 0 18px 0 20px; display: flex; align-items: center;
+    background: var(--ink); color: var(--paper);
+    font-family: var(--label); font-weight: 800; font-size: 22px; letter-spacing: 0.12em;
+  }
+  .foot-tab.left { left: 50px; }
+  .foot-tab.right { right: 58px; }
+
+  /* ---------- transitions ---------- */
+  /* the new slide wipes in behind a neon + black edge; the old one slides off and dims */
+  .slide.active { z-index: 2; }
+  .slide.leaving { display: flex; z-index: 1; }
+  .slide.enter-next, .slide.enter-prev { animation: 560ms cubic-bezier(.85, 0, .15, 1) backwards; }
+  .slide.exit-next, .slide.exit-prev { animation: 560ms cubic-bezier(.85, 0, .15, 1) forwards; }
+  .slide.enter-next { animation-name: wipe-in-next; box-shadow: -14px 0 0 var(--neon), -28px 0 0 var(--ink); }
+  .slide.enter-prev { animation-name: wipe-in-prev; box-shadow: 14px 0 0 var(--neon), 28px 0 0 var(--ink); }
+  .slide.exit-next { animation-name: wipe-out-next; }
+  .slide.exit-prev { animation-name: wipe-out-prev; }
+  @keyframes wipe-in-next { from { translate: 100vw 0; } }
+  @keyframes wipe-in-prev { from { translate: -100vw 0; } }
+  @keyframes wipe-out-next { to { translate: -30vw 0; opacity: 0.35; } }
+  @keyframes wipe-out-prev { to { translate: 30vw 0; opacity: 0.35; } }
+
+  /* content: text rises; boxes land pressed flat, then pop up onto their hard shadow */
+  .animate [data-fx] { animation: 520ms cubic-bezier(.2, .8, .2, 1) backwards; animation-delay: calc(240ms + var(--i, 0) * 60ms); }
+  .animate [data-fx="rise"] { animation-name: fx-rise; }
+  .animate [data-fx="press"] { animation-name: fx-press; animation-duration: 640ms; }
+  .animate [data-fx="draw"] { animation-name: fx-draw; transform-origin: left; }
+  @keyframes fx-rise { from { opacity: 0; translate: 0 36px; } }
+  @keyframes fx-press { 0% { opacity: 0; translate: 0 48px; box-shadow: none; } 55% { opacity: 1; translate: 8px 8px; box-shadow: none; } }
+  @keyframes fx-draw { from { scale: 0 1; } }
+  @media (prefers-reduced-motion: reduce) { .slide, .slide * { animation: none !important; } }
+
+  @page { size: 1920px 1080px; margin: 0; }
+  @media print {
+    html, body { height: auto; overflow: visible; background: var(--paper); }
+    .slide { display: flex; position: relative; left: 0; top: 0; transform: none; break-after: page; }
+    .slide, .slide * { animation: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<!-- shared icons -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h15M12 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter"/></symbol>
+    <symbol id="i-loop" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M21 3v5h-5"/><path d="M3 21v-5h5"/></g></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M4 12.5 9.5 18 20 6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></g></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 5-5.5 10.2-7.4 11.8a1 1 0 0 1-1.2 0C9.5 20.2 4 15 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></g></symbol>
+    <symbol id="i-target" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></g></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v4M16 2v4"/><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M3 10h18"/></g></symbol>
+    <symbol id="i-box" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></g></symbol>
+    <symbol id="i-route" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="19" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/><circle cx="18" cy="5" r="3"/></g></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01"/></g></symbol>
+    <symbol id="i-building" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M9 22v-4h6v4"/><path d="M8 6h.01M12 6h.01M16 6h.01M8 10h.01M12 10h.01M16 10h.01M8 14h.01M12 14h.01M16 14h.01"/></g></symbol>
+    <symbol id="i-gamepad" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 11h4M8 9v4M15 12h.01M18 10h.01"/><path d="M17.3 5H6.7a4 4 0 0 0-4 3.6C2.6 9.4 2 14.5 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.4-1.4A2 2 0 0 1 9.8 16h4.4a2 2 0 0 1 1.4.6L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.5-.6-6.6-.7-7.3a4 4 0 0 0-4-3.7z"/></g></symbol>
+    <symbol id="i-pencil" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.2 6.8a1 1 0 0 0-4-4L3.8 16.2a2 2 0 0 0-.5.8L2 21.4a.5.5 0 0 0 .6.6l4.4-1.3a2 2 0 0 0 .8-.5z"/><path d="m15 5 4 4"/></g></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></g></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.7 9a1 1 0 0 1-.6 0C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.2-2.7a1.2 1.2 0 0 1 1.6 0C14.5 3.8 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></g></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></g></symbol>
+    <symbol id="i-chat" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 9h8M8 13h5"/></g></symbol>
+    <symbol id="i-git" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3v12"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/></g></symbol>
+    <symbol id="i-clipboard" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4M12 16h4M8 11h.01M8 16h.01"/></g></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></g></symbol>
+    <symbol id="i-present" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h20M21 3v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3M7 21l5-5 5 5"/></g></symbol>
+    <symbol id="i-send" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></g></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M18 17V9M13 17V5M8 17v-3"/></g></symbol>
+    <symbol id="i-database" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/></g></symbol>
+  </defs>
+</svg>
+
+<!-- 01 · Hero -->
+<section class="slide hero" aria-label="FSKTMap progress 6 title slide">
+  <div class="badges">
+    <div class="badge badge--team">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      Team Zero SE
+    </div>
+    <div class="badge badge--course">WIA2006 · System Analysis &amp; Design</div>
+    <div class="badge badge--week">Progress 6</div>
+  </div>
+
+  <h1 class="title">FSKT<span class="accent">MAP</span></h1>
+
+  <div class="tagline">
+    <p class="line1">FUNCTIONAL DECOMPOSITION DIAGRAM</p>
+    <p class="line2">FROM NO SYSTEM TO 7 CORE FUNCTIONS.</p>
+  </div>
+
+  <div class="rule"></div>
+  <div class="tab tab--team">THE TEAM</div>
+  <div class="tab tab--leader">GROUP LEADER</div>
+
+  <!-- Portraits: 318×327 headshot crops in assets/portraits/ (originals in assets/). A missing file falls back to the silhouette. -->
+  <div class="members">
+    <div class="member">
+      <div class="portrait"><svg viewBox="0 0 106 109" aria-hidden="true"><circle cx="53" cy="42" r="19" fill="#9CA3AF"/><path d="M15 109c0-24 17-38 38-38s38 14 38 38z" fill="#9CA3AF"/></svg><img src="assets/portraits/member-1.jpg" alt="Low Guan Hoong" onerror="this.remove()"></div>
+      <div class="name">Low Guan Hoong</div>
+    </div>
+    <div class="member">
+      <div class="portrait"><svg viewBox="0 0 106 109" aria-hidden="true"><circle cx="53" cy="42" r="19" fill="#9CA3AF"/><path d="M15 109c0-24 17-38 38-38s38 14 38 38z" fill="#9CA3AF"/></svg><img src="assets/portraits/member-2.jpg" alt="Looi Yu Zhi" onerror="this.remove()"></div>
+      <div class="name">Looi Yu Zhi</div>
+    </div>
+    <div class="member">
+      <div class="portrait"><svg viewBox="0 0 106 109" aria-hidden="true"><circle cx="53" cy="42" r="19" fill="#9CA3AF"/><path d="M15 109c0-24 17-38 38-38s38 14 38 38z" fill="#9CA3AF"/></svg><img src="assets/portraits/member-3.jpg" alt="Ng Jing Xun" onerror="this.remove()"></div>
+      <div class="name">Ng Jing Xun</div>
+    </div>
+    <div class="member">
+      <div class="portrait"><svg viewBox="0 0 106 109" aria-hidden="true"><circle cx="53" cy="42" r="19" fill="#9CA3AF"/><path d="M15 109c0-24 17-38 38-38s38 14 38 38z" fill="#9CA3AF"/></svg><img src="assets/portraits/member-4.jpg" alt="Tai Yun Yi" onerror="this.remove()"></div>
+      <div class="name">Tai Yun Yi</div>
+    </div>
+    <div class="member member--leader">
+      <div class="portrait"><svg viewBox="0 0 106 109" aria-hidden="true"><circle cx="53" cy="42" r="19" fill="#9CA3AF"/><path d="M15 109c0-24 17-38 38-38s38 14 38 38z" fill="#9CA3AF"/></svg><img src="assets/portraits/member-5.jpg" alt="Yong Jun Onn" onerror="this.remove()"></div>
+      <div class="name">Yong Jun Onn</div>
+    </div>
+  </div>
+</section>
+
+<!-- 02 · Current system -->
+<section class="slide" aria-label="Current system: there is no current system">
+  <div class="kicker">FDD · Current System</div>
+  <div class="body nosys">
+    <div class="left">
+      <h2 class="statement">There is<span class="accent">no current</span><span class="accent">system</span></h2>
+      <p class="lead">Students and visitors rely only on <b>static floor plans</b> and <b>physical signage</b>, so there are <b>no functions to decompose</b>.</p>
+    </div>
+    <div class="ghost" aria-hidden="true">
+      <div class="g groot"><span>0.0 Current System<small>No digital system</small></span></div>
+      <div class="gv"></div>
+      <div class="gbar"></div>
+      <div class="gkids"><div class="gkid"><div class="gv"></div><div class="g">?</div></div><div class="gkid"><div class="gv"></div><div class="g">?</div></div><div class="gkid"><div class="gv"></div><div class="g">?</div></div></div>
+      <div class="stamp">NONE</div>
+    </div>
+  </div>
+  <div class="foot-rule"></div>
+  <div class="foot-tab left">FSKTMAP · PROGRESS 6</div>
+  <div class="foot-tab right">02</div>
+</section>
+
+<!-- 03 · Proposed system: full FDD -->
+<section class="slide" aria-label="The proposed system: functional decomposition diagram">
+  <div class="kicker">FDD · Proposed System</div>
+  <h2 class="h">The Proposed <span class="accent">System</span></h2>
+  <div class="body">
+    <div class="ftree">
+      <div class="froot"><b>0.0 FSKTMap</b><span>Interactive 3D map of FSKTM Block A &amp; Block B</span></div>
+      <div class="fns">
+        <div class="ocol"><div class="fn"><small>1.0</small><b>Explore 3D Map</b></div><ul class="mini"><li class="m"><span class="n">1.1</span> Switch View Mode</li><li class="m"><span class="n">1.2</span> Select Floor</li><li class="m"><span class="n">1.3</span> Change Camera View</li><li class="m"><span class="n">1.4</span> Filter Room Categories</li><li class="m"><span class="n">1.5</span> Set Display Options</li></ul></div>
+        <div class="ocol"><div class="fn"><small>2.0</small><b>Find Rooms</b></div><ul class="mini"><li class="m"><span class="n">2.1</span> Search Rooms</li><li class="m"><span class="n">2.2</span> Browse by Category</li><li class="m"><span class="n">2.3</span> Select Room on Map</li><li class="m"><span class="n">2.4</span> View Room Details</li><li class="m"><span class="n">2.5</span> Share Room Link</li></ul></div>
+        <div class="ocol"><div class="fn"><small>3.0</small><b>Get Directions</b></div><ul class="mini"><li class="m"><span class="n">3.1</span> Choose Destination</li><li class="m"><span class="n">3.2</span> Rank Entrances</li><li class="m neon"><span class="n">3.3</span> Calculate Route</li><li class="m"><span class="n">3.4</span> Draw Route in 3D</li><li class="m"><span class="n">3.5</span> Show Steps &amp; ETA</li></ul></div>
+        <div class="ocol"><div class="fn"><small>4.0</small><b>Street View</b></div><ul class="mini"><li class="m"><span class="n">4.1</span> Pick a Walkway Spot</li><li class="m"><span class="n">4.2</span> View Photo</li><li class="m"><span class="n">4.3</span> Walk &amp; Turn</li><li class="m"><span class="n">4.4</span> Change Floor</li><li class="m"><span class="n">4.5</span> Show Mini-Map</li></ul></div>
+        <div class="ocol"><div class="fn"><small>5.0</small><b>Report Facility Issues</b></div><ul class="mini"><li class="m"><span class="n">5.1</span> Enter Fault Details</li><li class="m"><span class="n">5.2</span> Attach Photo</li><li class="m"><span class="n">5.3</span> Validate Submission</li><li class="m"><span class="n">5.4</span> Save Report</li><li class="m"><span class="n">5.5</span> Notify Facility Team</li></ul></div>
+        <div class="ocol"><div class="fn"><small>6.0</small><b>Manage Reports</b></div><ul class="mini"><li class="m"><span class="n">6.1</span> Register Managers</li><li class="m"><span class="n">6.2</span> Update Report Status</li><li class="m"><span class="n">6.3</span> Record Status History</li><li class="m"><span class="n">6.4</span> Retry Failed Posts</li><li class="m"><span class="n">6.5</span> Open Room on Map</li></ul></div>
+        <div class="ocol"><div class="fn"><small>7.0</small><b>Maintain Map Content</b></div><ul class="mini"><li class="m"><span class="n">7.1</span> Update Floor Plan Data</li><li class="m"><span class="n">7.2</span> Process Street Photos</li><li class="m"><span class="n">7.3</span> Add Room Photos</li></ul></div>
+      </div>
+    </div>
+  </div>
+  <div class="foot-rule"></div>
+  <div class="foot-tab left">FSKTMAP · PROGRESS 6</div>
+  <div class="foot-tab right">03</div>
+</section>
+
+<!-- 04 · Proposed FDD close-up: 1.0–3.0 -->
+<section class="slide" aria-label="Proposed FDD close-up: functions 1.0–3.0">
+  <div class="kicker">Proposed FDD · 1.0–3.0</div>
+  <h2 class="h">Core <span class="accent">Navigation</span></h2>
+  <div class="body">
+    <div class="fdet c3">
+      <div class="dcol">
+        <div class="fhead"><small>1.0</small><b>Explore 3D Map</b></div>
+        <ul class="fsubs">
+          <li class="fsub"><h4><span class="n">1.1</span> Switch View Mode</h4><p>stacked, exploded or single floor</p></li>
+          <li class="fsub"><h4><span class="n">1.2</span> Select Floor</h4><p>Block A &amp; B, levels 1–3</p></li>
+          <li class="fsub"><h4><span class="n">1.3</span> Change Camera View</h4><p>3D, top-down, fit, face north</p></li>
+          <li class="fsub"><h4><span class="n">1.4</span> Filter Room Categories</h4><p>legend toggles, labels follow zoom</p></li>
+          <li class="fsub"><h4><span class="n">1.5</span> Set Display Options</h4><p>soft shading, floor separation</p></li>
+        </ul>
+      </div>
+      <div class="dcol">
+        <div class="fhead"><small>2.0</small><b>Find Rooms</b></div>
+        <ul class="fsubs">
+          <li class="fsub"><h4><span class="n">2.1</span> Search Rooms</h4><p>by name or code (MM2, CCNA)</p></li>
+          <li class="fsub"><h4><span class="n">2.2</span> Browse by Category</h4><p>labs, lecture rooms, offices, surau</p></li>
+          <li class="fsub"><h4><span class="n">2.3</span> Select Room on Map</h4><p>camera flies in, room highlighted</p></li>
+          <li class="fsub"><h4><span class="n">2.4</span> View Room Details</h4><p>photo, level, type, area, nearby rooms</p></li>
+          <li class="fsub"><h4><span class="n">2.5</span> Share Room Link</h4><p>link opens the room directly</p></li>
+        </ul>
+      </div>
+      <div class="dcol">
+        <div class="fhead"><small>3.0</small><b>Get Directions</b></div>
+        <ul class="fsubs">
+          <li class="fsub"><h4><span class="n">3.1</span> Choose Destination</h4><p>and starting point; swap the two</p></li>
+          <li class="fsub"><h4><span class="n">3.2</span> Rank Entrances</h4><p>by walking time to the destination</p></li>
+          <li class="fsub neon"><h4><span class="n">3.3</span> Calculate Route</h4><p>shortest path; step-free for OKU</p></li>
+          <li class="fsub"><h4><span class="n">3.4</span> Draw Route in 3D</h4><p>marks the floors the route uses</p></li>
+          <li class="fsub"><h4><span class="n">3.5</span> Show Steps &amp; ETA</h4><p>step-by-step text, minutes, metres</p></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="foot-rule"></div>
+  <div class="foot-tab left">FSKTMAP · PROGRESS 6</div>
+  <div class="foot-tab right">04</div>
+</section>
+
+<!-- 05 · Proposed FDD close-up: 4.0–5.0 -->
+<section class="slide" aria-label="Proposed FDD close-up: functions 4.0–5.0">
+  <div class="kicker">Proposed FDD · 4.0–5.0</div>
+  <h2 class="h">Street View &amp; <span class="accent">Reporting</span></h2>
+  <div class="body">
+    <div class="fdet c2">
+      <div class="dcol">
+        <div class="fhead"><small>4.0</small><b>Street View</b></div>
+        <ul class="fsubs">
+          <li class="fsub"><h4><span class="n">4.1</span> Pick a Walkway Spot</h4><p>walkways light up; tap to enter</p></li>
+          <li class="fsub"><h4><span class="n">4.2</span> View Photo</h4><p>facing the chosen direction</p></li>
+          <li class="fsub"><h4><span class="n">4.3</span> Walk &amp; Turn</h4><p>buttons, arrow keys or swipe</p></li>
+          <li class="fsub"><h4><span class="n">4.4</span> Change Floor</h4><p>by stairs or lift</p></li>
+          <li class="fsub"><h4><span class="n">4.5</span> Show Mini-Map</h4><p>position and heading; tap to jump</p></li>
+        </ul>
+      </div>
+      <div class="dcol">
+        <div class="fhead"><small>5.0</small><b>Report Facility Issues</b></div>
+        <ul class="fsubs">
+          <li class="fsub"><h4><span class="n">5.1</span> Enter Fault Details</h4><p>room, fault type, urgency, description</p></li>
+          <li class="fsub"><h4><span class="n">5.2</span> Attach Photo</h4><p>take with camera or upload</p></li>
+          <li class="fsub"><h4><span class="n">5.3</span> Validate Submission</h4><p>check fields, limit repeat submissions</p></li>
+          <li class="fsub"><h4><span class="n">5.4</span> Save Report</h4><p>store report and photo, issue ticket number</p></li>
+          <li class="fsub"><h4><span class="n">5.5</span> Notify Facility Team</h4><p>post the ticket to the Telegram channel</p></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="foot-rule"></div>
+  <div class="foot-tab left">FSKTMAP · PROGRESS 6</div>
+  <div class="foot-tab right">05</div>
+</section>
+
+<!-- 06 · Proposed FDD close-up: 6.0–7.0 -->
+<section class="slide" aria-label="Proposed FDD close-up: functions 6.0–7.0">
+  <div class="kicker">Proposed FDD · 6.0–7.0</div>
+  <h2 class="h">Admin <span class="accent">Functions</span></h2>
+  <div class="body">
+    <div class="fdet c2">
+      <div class="dcol">
+        <div class="fhead"><small>6.0</small><b>Manage Reports</b></div>
+        <ul class="fsubs">
+          <li class="fsub"><h4><span class="n">6.1</span> Register Managers</h4><p>add facility staff by Telegram ID</p></li>
+          <li class="fsub"><h4><span class="n">6.2</span> Update Report Status</h4><p>new → in progress → resolved</p></li>
+          <li class="fsub"><h4><span class="n">6.3</span> Record Status History</h4><p>who changed what, and when</p></li>
+          <li class="fsub"><h4><span class="n">6.4</span> Retry Failed Posts</h4><p>every 5 minutes until delivered</p></li>
+          <li class="fsub"><h4><span class="n">6.5</span> Open Room on Map</h4><p>from the Telegram post's button</p></li>
+        </ul>
+      </div>
+      <div class="dcol">
+        <div class="fhead"><small>7.0</small><b>Maintain Map Content</b></div>
+        <ul class="fsubs">
+          <li class="fsub"><h4><span class="n">7.1</span> Update Floor Plan Data</h4><p>rooms, codes, outlines, walkways</p></li>
+          <li class="fsub"><h4><span class="n">7.2</span> Process Street Photos</h4><p>resize, blur faces and plates, remove GPS</p></li>
+          <li class="fsub"><h4><span class="n">7.3</span> Add Room Photos</h4><p>shown on the room cards</p></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="foot-rule"></div>
+  <div class="foot-tab left">FSKTMAP · PROGRESS 6</div>
+  <div class="foot-tab right">06</div>
+</section>
+
+<script>
+  // ← / → (or click left/right half) to move, F for fullscreen, #N in the URL opens slide N
+  const slides = [...document.querySelectorAll('.slide')];
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let cur = -1, timer;
+  // tag the pieces that animate in; --i staggers them in reading order
+  [['.kicker, .h, .lead, .statement, .hero .badge, .hero .title, .hero .tagline, .hero .tab', 'rise'],
+   ['.ghost, .froot, .fns > .ocol, .fdet > .dcol, .hero .member', 'press'],
+   ['.hero .rule', 'draw']].forEach(([sel, fx]) => document.querySelectorAll(sel).forEach(el => { el.dataset.fx = fx; }));
+  slides.forEach(s => s.querySelectorAll('[data-fx]').forEach((el, k) => el.style.setProperty('--i', Math.min(k, 14))));
+  const fit = () => document.documentElement.style.setProperty('--s', Math.min(innerWidth / 1920, innerHeight / 1080));
+  const show = n => {
+    n = Math.max(0, Math.min(slides.length - 1, n));
+    if (n === cur) return;
+    const prev = slides[cur], next = slides[n], dir = n > cur ? 'next' : 'prev';
+    clearTimeout(timer);
+    slides.forEach(s => s.classList.remove('active', 'leaving', 'animate', 'enter-next', 'enter-prev', 'exit-next', 'exit-prev'));
+    void next.offsetWidth; // restart animations on a slide we have shown before
+    next.classList.add('active');
+    if (!reduce) {
+      next.classList.add('animate');
+      if (prev) {
+        prev.classList.add('leaving', 'exit-' + dir);
+        next.classList.add('enter-' + dir);
+        timer = setTimeout(() => { prev.classList.remove('leaving', 'exit-' + dir); next.classList.remove('enter-' + dir); }, 600);
+      }
+    }
+    cur = n;
+    try { history.replaceState(null, '', '#' + (cur + 1)); } catch (e) {}
+  };
+  const fromHash = () => { const n = parseInt(location.hash.slice(1), 10); show(Number.isFinite(n) ? n - 1 : 0); };
+  addEventListener('keydown', e => {
+    if (['ArrowRight', 'ArrowDown', 'PageDown', ' ', 'Enter'].includes(e.key)) { show(cur + 1); e.preventDefault(); }
+    else if (['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace'].includes(e.key)) { show(cur - 1); e.preventDefault(); }
+    else if (e.key === 'Home') show(0);
+    else if (e.key === 'End') show(slides.length - 1);
+    else if (e.key === 'f' || e.key === 'F') document.documentElement.requestFullscreen?.();
+  });
+  // respond on press, not release
+  addEventListener('pointerdown', e => { if (e.button === 0) show(cur + (e.clientX > innerWidth / 2 ? 1 : -1)); });
+  addEventListener('hashchange', fromHash);
+  addEventListener('resize', fit);
+  fit(); fromHash();
+</script>
+</body>
+</html>
